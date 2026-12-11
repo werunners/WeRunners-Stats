@@ -1,0 +1,24 @@
+{
+  "name": "werunners-stats",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @werunners/web",
+    "build": "npm run build -w @werunners/web",
+    "typecheck": "tsc -p packages/core --noEmit && npm run typecheck -w @werunners/web",
+    "test": "node --import tsx --test packages/core/test/*.test.ts",
+    "strava:clear": "node apps/web/scripts/clear-cache.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.9.0"
+  }
+}

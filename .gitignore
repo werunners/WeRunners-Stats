@@ -1,0 +1,19 @@
+node_modules
+.DS_Store
+
+# Secrets: only .env.example (names, no values) is versioned
+.env*
+!.env.example
+
+# Raw Strava responses (dev cache, max 7 days per Strava policy)
+.cache/
+
+# Specs and phase plans stay local
+specs/
+
+# Build output
+.next/
+next-env.d.ts
+*.tsbuildinfo
+.vercel
+dist/

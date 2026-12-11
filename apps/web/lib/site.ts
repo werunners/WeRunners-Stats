@@ -1,0 +1,29 @@
+/** Public domain. Change it here only. */
+export const SITE_HOST = 'stats.w3runn3rs.com';
+export const SITE_URL = `https://${SITE_HOST}`;
+/** The We Runners platform; the promo card links here with campaign tags only (no personal data). */
+export const appUrl = (medium: 'story_card' | 'header' | 'home') =>
+  `https://app.w3runn3rs.com/?utm_source=stats&utm_medium=${medium}&utm_campaign=2026_stats`;
+export const APP_HOST = 'app.w3runn3rs.com';
+/** Google Tag Manager container for stats (events to be defined). Loaded in production only. */
+export const GTM_ID = 'GTM-PDFWVM7X';
+export const MARKETING_URL = 'https://www.w3runn3rs.com';
+export const CONTACT_EMAIL = 'run@w3runn3rs.com';
+export const DATA_EMAIL = 'data@w3runn3rs.com';
+export const SITE_NAME = 'We Runners';
+export const PRODUCT_NAME = '2026 Stats';
+export const YEAR = 2026;
+
+/** Brand tokens (spec §10.1). */
+export const BRAND = {
+  navy: '#11326E',
+  navyDeep: '#0A1E41',
+  blue: '#2A5090',
+  blueAlt: '#1E4A9A',
+  neon: '#63F807',
+  offWhite: '#FDF9F9',
+  surface: '#EDF1FB',
+  line: '#C2C2C2',
+  /** Grid scale: empty → highest. */
+  levels: ['#E3E8F2', '#B9C8E8', '#7C9BD6', '#2A5090', '#11326E'],
+} as const;

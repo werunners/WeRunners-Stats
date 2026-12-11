@@ -1,0 +1,349 @@
+'use client';
+/**
+ * The runner's flow after connecting: loader → five story cards → (share card and
+ * product, still to be defined). Cards are drawn at a fixed 9:16 design size and
+ * scaled to the screen, so they can later be exported as share images unchanged.
+ */
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { deriveStats, fmtNumber, type Locale, type RunAggregate, type WrappedStats } from '@werunners/core';
+import type { StatsData, SyncResult } from '@/lib/stats';
+import { demoAggregate } from '@/lib/demoData';
+import { APP_HOST, appUrl } from '@/lib/site';
+import { HeatmapCanvas } from './HeatmapCanvas';
+import { Loader, LOADER_PHRASES, PHRASE_MS } from './Loader';
+import {
+  BestTimes, C, Cumulative, DistanceBars, Everests, Hero, HourClock, L, Legend, MonthlyBars, PaceLine, Route,
+  toUnit, unit, VersusRows, WeekdayBars, WeeklyRhythm,
+} from './charts';
+
+/** Design size of a card (9:16). Content width is DESIGN_W - 2 * PAD. */
+const DESIGN_W = 400;
+const DESIGN_H = 711;
+const PAD = 22;
+const INNER = DESIGN_W - PAD * 2;
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+      <h3 style={{ margin: 0, fontSize: 12, fontWeight: 500, letterSpacing: 1, textTransform: 'uppercase', color: C.muted }}>{title}</h3>
+      {children}
+    </section>
+  );
+}
+
+function CardFrame({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div style={{ width: DESIGN_W, height: DESIGN_H, padding: `40px ${PAD}px ${PAD}px`, background: C.bg, display: 'flex', flexDirection: 'column', gap: 18, overflow: 'hidden' }}>
+      <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+        <h2 style={{ margin: 0, fontSize: 26, lineHeight: 1.1 }}>{title}</h2>
+        <span style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, color: C.muted, flexShrink: 0 }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/brand/werunners-logo-white.svg" alt="" width={22} />
+          2026 Stats
+        </span>
+      </header>
+      {children}
+    </div>
+  );
+}
+
+/** Promo card for the We Runners platform (between the routes and the consistency cards). */
+function PromoCard({ s, locale }: { s: WrappedStats; locale: Locale }) {
+  const t = (es: string, en: string) => L(es, en)(locale);
+  const dist = `${fmtNumber(toUnit(s.meters, locale), locale)} ${unit(locale)}`;
+  // Illustrative leaderboard: no real clubs, only "your club" named.
+  const board = [
+    { rank: 1, w: 92, you: false },
+    { rank: 2, w: 78, you: true },
+    { rank: 3, w: 64, you: false },
+    { rank: 4, w: 51, you: false },
+  ];
+  const pillars: [string, string][] = [
+    [t('Un runner, un club', 'One runner, one club'), t('Tu esfuerzo es de tu club, no se reparte entre varios.', 'Your effort belongs to your club, not split across many.')],
+    [t('Tus datos cuentan', 'Your data counts'), t('Conecta Garmin, Polar o Suunto y cada km suma solo.', 'Connect Garmin, Polar or Suunto and every mile adds up.')],
+    [t('Clubes de todo el mundo', 'Clubs worldwide'), t('Leaderboards cada semana y cada mes.', 'Leaderboards every week and every month.')],
+  ];
+  return (
+    <div style={{ width: DESIGN_W, height: DESIGN_H, padding: `40px ${PAD}px ${PAD}px`, background: `radial-gradient(120% 70% at 100% 0%, ${C.now}26 0%, transparent 55%), ${C.bg}`, display: 'flex', flexDirection: 'column', gap: 18, overflow: 'hidden' }}>
+      <header style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/brand/werunners-logo-white.svg" alt="" width={34} />
+        <span style={{ fontSize: 13, letterSpacing: 1, textTransform: 'uppercase', color: C.muted }}>{t('Esto es We Runners', 'This is We Runners')}</span>
+      </header>
+
+      <h2 style={{ margin: 0, fontSize: 30, lineHeight: 1.1 }}>
+        {t('Tus ', 'Your ')}<span style={{ color: C.now }}>{dist}</span>
+        {t(' pueden sumar para tu club.', ' can count for your club.')}
+      </h2>
+
+      <div aria-hidden style={{ display: 'grid', gap: 6 }}>
+        {board.map((r) => (
+          <div key={r.rank} style={{ display: 'grid', gridTemplateColumns: '22px 1fr', gap: 10, alignItems: 'center' }}>
+            <span style={{ fontSize: 14, fontWeight: 700, color: r.you ? C.now : C.muted }}>{r.rank}</span>
+            <div style={{ height: r.you ? 34 : 22, width: `${r.w}%`, borderRadius: '0 6px 6px 0', background: r.you ? C.now : C.track, border: r.you ? 'none' : `1px solid ${C.grid}`, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: r.you ? '0 12px' : 0, color: C.bg, fontWeight: 700, fontSize: 14 }}>
+              {r.you && (
+                <>
+                  <span>{t('Tu club', 'Your club')}</span>
+                  <span>+{dist}</span>
+                </>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div style={{ display: 'grid', gap: 12 }}>
+        {pillars.map(([title, body]) => (
+          <div key={title} style={{ display: 'grid', gridTemplateColumns: '12px 1fr', gap: 10 }}>
+            <span style={{ width: 8, height: 8, marginTop: 6, background: C.now, borderRadius: 2 }} />
+            <div>
+              <div style={{ fontSize: 15, fontWeight: 700 }}>{title}</div>
+              <div style={{ fontSize: 13, color: C.muted, lineHeight: 1.4 }}>{body}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div style={{ marginTop: 'auto', display: 'grid', gap: 8, justifyItems: 'center' }}>
+        <a
+          href={appUrl('story_card')}
+          target="_blank"
+          rel="noopener"
+          onClick={(e) => e.stopPropagation()}
+          style={{ width: '100%', textAlign: 'center', background: C.now, color: C.bg, padding: '14px 20px', fontWeight: 700, fontSize: 17, textDecoration: 'none', borderRadius: 6 }}
+        >
+          {t('Únete gratis a tu club →', 'Join your club for free →')}
+        </a>
+        <span style={{ fontSize: 12, color: C.muted }}>{APP_HOST}</span>
+      </div>
+    </div>
+  );
+}
+
+function cards(agg: RunAggregate, s: WrappedStats, locale: Locale) {
+  const t = (es: string, en: string) => L(es, en)(locale);
+  const pending = agg.bestEffortsSource === 'pending';
+  return [
+    <CardFrame key="1" title={t('Tu 2026', 'Your 2026')}>
+      <Hero s={s} locale={locale} compact />
+      <Section title={t('Kilómetros por mes', 'Miles per month')}>
+        <MonthlyBars s={s} prev={agg.previous?.monthlyMeters ?? null} locale={locale} W={INNER} H={150} />
+        <Legend items={[{ color: C.now, label: '2026' }, { color: C.prev, label: '2025' }]} />
+      </Section>
+      <Section title={pending ? t('Mejores tiempos (aún calculando)', 'Best times (still counting)') : t('Mejores tiempos', 'Best times')}>
+        <BestTimes s={s} locale={locale} compact />
+      </Section>
+    </CardFrame>,
+
+    <CardFrame key="2" title={t('Tú contra tu 2025', 'You vs. your 2025')}>
+      <Section title={t('Kilómetros acumulados', 'Cumulative miles')}>
+        <Cumulative agg={agg} s={s} locale={locale} W={INNER} H={170} />
+      </Section>
+      <VersusRows s={s} locale={locale} />
+      <Section title={t('Actividades por distancia', 'Runs by distance')}>
+        <DistanceBars s={s} locale={locale} />
+      </Section>
+    </CardFrame>,
+
+    <CardFrame key="3" title={t('Tus rutas', 'Your routes')}>
+      {agg.heatmap ? (
+        <div style={{ margin: `0 -${PAD}px` }}>
+          <HeatmapCanvas heatmap={agg.heatmap} size={DESIGN_W} />
+        </div>
+      ) : (
+        <p style={{ color: C.muted }}>{t('Tus actividades no tienen rutas con GPS.', 'Your runs have no GPS routes.')}</p>
+      )}
+      <div style={{ marginTop: 'auto' }}>
+        <div style={{ fontSize: 64, fontWeight: 700, lineHeight: 1, color: C.now }}>
+          {fmtNumber(toUnit(s.meters, locale), locale)} <span style={{ fontSize: 24, color: C.text }}>{unit(locale)}</span>
+        </div>
+        <div style={{ fontSize: 15, marginTop: 6 }}>
+          {fmtNumber(s.runs, locale)} {t('actividades por tus calles', 'runs through your streets')}
+        </div>
+      </div>
+    </CardFrame>,
+
+    <PromoCard key="promo" s={s} locale={locale} />,
+
+    <CardFrame key="4" title={t('Tu constancia', 'Your consistency')}>
+      <Section title={t('Semana a semana', 'Week by week')}>
+        <WeeklyRhythm s={s} locale={locale} W={INNER} H={160} />
+      </Section>
+      <Section title={t('Días de la semana', 'Days of the week')}>
+        <WeekdayBars s={s} locale={locale} height={120} />
+      </Section>
+      <Section title={t('Ritmo mes a mes', 'Pace month by month')}>
+        <PaceLine agg={agg} locale={locale} W={INNER} H={140} />
+      </Section>
+    </CardFrame>,
+
+    <CardFrame key="5" title={t('Tu año en datos curiosos', 'Your year, fun facts')}>
+      <Section title={t('A qué hora sales a correr', 'When you head out')}>
+        <HourClock s={s} locale={locale} size={170} />
+      </Section>
+      <Section title={t('Desnivel', 'Elevation')}>
+        <Everests s={s} locale={locale} />
+      </Section>
+      <Section title={t('Tu distancia', 'Your distance')}>
+        <Route s={s} locale={locale} W={INNER} />
+      </Section>
+    </CardFrame>,
+  ];
+}
+
+/** Scales the fixed-size card to fit the screen. */
+function useScale() {
+  const [scale, setScale] = useState(1);
+  useEffect(() => {
+    const fit = () => setScale(Math.min(document.documentElement.clientWidth / DESIGN_W, (window.innerHeight - 56) / DESIGN_H, 1.6));
+    fit();
+    window.addEventListener('resize', fit);
+    return () => window.removeEventListener('resize', fit);
+  }, []);
+  return scale;
+}
+
+function Cards({ agg, locale, setLocale }: { agg: RunAggregate; locale: Locale; setLocale: (l: Locale) => void }) {
+  const s = useMemo(() => deriveStats(agg), [agg]);
+  const list = useMemo(() => cards(agg, s, locale), [agg, s, locale]);
+  const [i, setI] = useState(0);
+  const scale = useScale();
+  const total = list.length;
+  const end = i >= total;
+  const go = useCallback((d: number) => setI((n) => Math.max(0, Math.min(total, n + d))), [total]);
+  const touchX = useRef<number | null>(null);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowRight' || e.key === ' ') go(1);
+      if (e.key === 'ArrowLeft') go(-1);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [go]);
+
+  const t = (es: string, en: string) => L(es, en)(locale);
+  return (
+    <main style={{ minHeight: '100dvh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12, userSelect: 'none' }}>
+      <div style={{ width: DESIGN_W * scale, display: 'flex', gap: 4, alignItems: 'center', padding: '0 8px' }}>
+        {list.map((_, k) => (
+          <button key={k} aria-label={`${t('Tarjeta', 'Card')} ${k + 1}`} onClick={() => setI(k)} style={{ flex: 1, height: 4, border: 0, padding: 0, borderRadius: 2, background: k <= i ? C.now : C.grid }} />
+        ))}
+        <button onClick={() => setLocale(locale === 'es' ? 'en' : 'es')} style={{ marginLeft: 8, background: 'none', border: `1px solid ${C.grid}`, color: C.text, fontSize: 11, padding: '2px 8px' }}>
+          {locale === 'es' ? 'EN' : 'ES'}
+        </button>
+      </div>
+
+      {end ? (
+        <div className="wr-fade" style={{ width: DESIGN_W * scale, textAlign: 'center', padding: 24, display: 'flex', flexDirection: 'column', gap: 16, alignItems: 'center' }}>
+          <p style={{ fontSize: 28, fontWeight: 700, margin: 0 }}>{t('Ese fue tu 2026.', 'That was your 2026.')}</p>
+          <p style={{ color: C.muted, margin: 0 }}>{t('Tu tarjeta para compartir viene en camino.', 'Your share card is on its way.')}</p>
+          <button onClick={() => setI(0)} style={{ background: C.now, color: C.bg, border: 0, padding: '12px 20px', fontWeight: 700 }}>
+            {t('Ver de nuevo', 'Watch again')}
+          </button>
+        </div>
+      ) : (
+        <div
+          onClick={(e) => {
+            const r = e.currentTarget.getBoundingClientRect();
+            go(e.clientX - r.left < r.width / 3 ? -1 : 1);
+          }}
+          onTouchStart={(e) => (touchX.current = e.touches[0]?.clientX ?? null)}
+          onTouchEnd={(e) => {
+            const x0 = touchX.current;
+            const x1 = e.changedTouches[0]?.clientX;
+            if (x0 != null && x1 != null && Math.abs(x1 - x0) > 40) {
+              e.preventDefault();
+              go(x1 < x0 ? 1 : -1);
+            }
+            touchX.current = null;
+          }}
+          style={{ width: DESIGN_W * scale, height: DESIGN_H * scale, cursor: 'pointer', boxShadow: '0 20px 60px rgba(0,0,0,0.4)' }}
+        >
+          <div style={{ transform: `scale(${scale})`, transformOrigin: 'top left', width: DESIGN_W, height: DESIGN_H }}>
+            <div key={`${i}-${locale}`} className="wr-fade">{list[i]}</div>
+          </div>
+        </div>
+      )}
+    </main>
+  );
+}
+
+type Phase = { kind: 'loading'; detail: string | null } | { kind: 'ready'; agg: RunAggregate } | { kind: 'error'; message: string };
+
+export function Story({ demo, initialLocale }: { demo: boolean; initialLocale: Locale }) {
+  const [locale, setLocale] = useState<Locale>(initialLocale);
+  const [phase, setPhase] = useState<Phase>({ kind: 'loading', detail: null });
+
+  const changeLocale = useCallback((l: Locale) => {
+    document.cookie = `wr_lang=${l}; path=/; max-age=31536000; samesite=lax`;
+    setLocale(l);
+  }, []);
+
+  // Load once per visit (React runs effects twice in development).
+  const started = useRef(false);
+  useEffect(() => {
+    if (started.current) return;
+    started.current = true;
+    // Let every loader phrase play even when the data is ready sooner.
+    const minimum = sleep(LOADER_PHRASES.es.length * PHRASE_MS);
+    const es = initialLocale === 'es';
+    const detail = (done: number, all: number) => (es ? `Revisando tus carreras largas: ${done} de ${all}` : `Checking your long runs: ${done} of ${all}`);
+
+    async function load(): Promise<RunAggregate> {
+      if (demo) return demoAggregate();
+      const get = async () => {
+        const r = await fetch('/api/stats', { cache: 'no-store' });
+        if (r.status === 401) throw new Error('auth');
+        if (!r.ok) throw new Error('fetch');
+        return (await r.json()) as StatsData;
+      };
+      let data = await get();
+      let fetched = 0;
+      // Best efforts need one request per long run; fetch them in short rounds.
+      while (data.progress.done < data.progress.total) {
+        setPhase({ kind: 'loading', detail: detail(data.progress.done, data.progress.total) });
+        const r = await fetch('/api/stats/sync', { method: 'POST' });
+        if (!r.ok) break;
+        const sync = (await r.json()) as SyncResult;
+        if (sync.waitUntil || sync.fetched === 0) break; // Strava limit: show what we have
+        fetched += sync.fetched;
+        data = { ...data, progress: sync.progress };
+      }
+      // Rebuild only when new best efforts arrived.
+      if (fetched) data = await get();
+      return data.aggregate;
+    }
+
+    Promise.all([load(), minimum])
+      .then(([agg]) => setPhase({ kind: 'ready', agg }))
+      .catch((e: Error) => {
+        if (e.message === 'auth') window.location.href = '/';
+        else setPhase({ kind: 'error', message: es ? 'Strava no respondió. Inténtalo otra vez en un momento.' : 'Strava did not respond. Try again in a moment.' });
+      });
+  }, [demo, initialLocale]);
+
+  if (phase.kind === 'loading') return <Loader locale={locale} detail={phase.detail} />;
+  if (phase.kind === 'error') {
+    return (
+      <main style={{ minHeight: '100dvh', display: 'grid', placeItems: 'center', padding: 24, textAlign: 'center' }}>
+        <div>
+          <p>{phase.message}</p>
+          <a href="/">{locale === 'es' ? 'Volver' : 'Back'}</a>
+        </div>
+      </main>
+    );
+  }
+  if (phase.agg.runs === 0) {
+    return (
+      <main style={{ minHeight: '100dvh', display: 'grid', placeItems: 'center', padding: 24, textAlign: 'center' }}>
+        <p style={{ fontSize: 22, maxWidth: 420 }}>
+          {locale === 'es' ? 'No encontramos carreras en 2026 en tu Strava. ¡El 2027 es tuyo!' : 'We found no 2026 runs on your Strava. 2027 is yours!'}
+        </p>
+      </main>
+    );
+  }
+  return <Cards agg={phase.agg} locale={locale} setLocale={changeLocale} />;
+}
