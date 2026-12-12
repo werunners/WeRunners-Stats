@@ -3,8 +3,8 @@ import type { Locale } from '@werunners/core';
 /** Share-card copy (spec fase 2 §3). Numbers come from `cardNumbers()`; this file only holds words. */
 const DICT = {
   es: {
-    titleBefore: 'Mis estadísticas del ',
-    titleAfter: ' corriendo',
+    titleBefore: 'Así corrí en ',
+    titleAfter: '',
     heroLabel: 'RUNNING · 2026',
     activities: (one: boolean) => (one ? 'actividad' : 'actividades'),
     bibUnit: { km: 'KILÓMETROS', mi: 'MILLAS' },

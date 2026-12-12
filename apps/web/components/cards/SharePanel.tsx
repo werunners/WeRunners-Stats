@@ -25,7 +25,7 @@ const NETWORKS: { id: Network; label: string }[] = [
 
 const shareText = (locale: Locale) =>
   L(
-    'Mis estadísticas del 2026 corriendo, por @w3runn3rs con data de @strava\nConsigue las tuyas en:',
+    'Así corrí en 2026, por @w3runn3rs con data de @strava\nConsigue las tuyas en:',
     'My 2026 running stats, by @w3runn3rs and powered by @strava.\nGet yours at:',
   )(locale);
 
