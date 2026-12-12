@@ -1,8 +1,11 @@
 import type { Metadata, Viewport } from 'next';
 import Script from 'next/script';
 import { Space_Grotesk } from 'next/font/google';
+import { Suspense } from 'react';
+import { StravaEvents } from '@/components/StravaEvents';
 import { getLocale } from '@/lib/locale';
-import { BRAND, GTM_ID, PRODUCT_NAME, SITE_NAME, SITE_URL } from '@/lib/site';
+import { athleteLimit } from '@/lib/strava';
+import { BRAND, GA_ID, PRODUCT_NAME, SITE_NAME, SITE_URL } from '@/lib/site';
 import './globals.css';
 
 const display = Space_Grotesk({ subsets: ['latin'], weight: ['400', '500', '700'], variable: '--font-display' });
@@ -22,24 +25,30 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: BRAND.navyDeep, colorScheme: 'dark' };
 
-const loadGtm = process.env.NODE_ENV === 'production';
+const isDev = process.env.NODE_ENV !== 'production';
+// GA4 for measurement only: no Google signals, no ad personalization (Strava API policy).
+// In development every hit is flagged debug_mode so it shows in DebugView.
+const gaConfig = JSON.stringify({
+  allow_google_signals: false,
+  allow_ad_personalization_signals: false,
+  ...(isDev ? { debug_mode: true } : {}),
+});
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const locale = await getLocale();
   return (
     <html lang={locale === 'es' ? 'es-MX' : 'en'} className={display.variable}>
       <body>
-        {loadGtm && (
-          <>
-            <Script id="gtm-init" strategy="afterInteractive">
-              {`window.dataLayer = window.dataLayer || [];
+        <Script src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} strategy="afterInteractive" />
+        <Script id="ga-init" strategy="afterInteractive">
+          {`window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
 gtag('js', new Date());
-dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});`}
-            </Script>
-            <Script src={`https://www.googletagmanager.com/gtm.js?id=${GTM_ID}`} strategy="afterInteractive" />
-          </>
-        )}
+gtag('config', '${GA_ID}', ${gaConfig});`}
+        </Script>
+        <Suspense fallback={null}>
+          <StravaEvents athleteLimit={athleteLimit()} />
+        </Suspense>
         {children}
       </body>
     </html>

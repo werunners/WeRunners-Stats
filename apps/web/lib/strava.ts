@@ -64,7 +64,12 @@ async function tokenRequest(params: Record<string, string>): Promise<TokenRespon
     body: new URLSearchParams({ client_id: c.clientId, client_secret: c.clientSecret, ...params }),
     cache: 'no-store',
   });
-  if (!res.ok) throw new StravaError(res.status, `Strava token request failed (${res.status}).`);
+  if (!res.ok) {
+    // Error bodies carry no tokens. Logged so the first "app is full" answer can be confirmed.
+    const body = (await res.text().catch(() => '')).slice(0, 500);
+    console.error(`[strava] token request failed (${res.status}):`, body);
+    throw new StravaError(res.status, `Strava token request failed (${res.status}).`, undefined, isCapacityError(res.status, body));
+  }
   return (await res.json()) as TokenResponse;
 }
 
@@ -106,10 +111,21 @@ export interface RateState {
 }
 
 export class StravaError extends Error {
-  constructor(public status: number, message: string, public waitUntil?: number) {
+  constructor(public status: number, message: string, public waitUntil?: number, public capacityFull = false) {
     super(message);
   }
 }
+
+/**
+ * Strava refuses the token exchange once the app reaches its athlete limit (403, "limit of
+ * connected athletes exceeded"). To be confirmed against the logged body the first time it happens.
+ */
+export function isCapacityError(status: number, body: string): boolean {
+  return status === 403 && /limit/i.test(body) && /athlete/i.test(body);
+}
+
+/** Athlete limit of the Strava app (STRAVA_ATHLETE_LIMIT, default 10). Sent to analytics only. */
+export const athleteLimit = () => Number.parseInt(process.env.STRAVA_ATHLETE_LIMIT ?? '', 10) || 10;
 
 /** Windows reset at :00, :15, :30, :45 UTC; the daily one at midnight UTC. */
 export const nextQuarterHour = (now = Date.now()) => Math.floor(now / 900_000) * 900_000 + 900_000;

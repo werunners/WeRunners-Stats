@@ -7,21 +7,24 @@ import { appUrl, MARKETING_URL } from '@/lib/site';
 
 const ERRORS = {
   es: {
-    denied: 'No diste acceso a Strava. Sin él no podemos leer tus actividades.',
-    scope: 'Necesitamos permiso para ver todas tus actividades, incluidas las privadas. Vuelve a conectar y deja marcada esa casilla.',
-    state: 'La conexión expiró o no es válida. Inténtalo otra vez.',
-    exchange: 'Strava no respondió como esperábamos. Inténtalo otra vez en un momento.',
+    access_denied: 'No diste acceso a Strava. Sin él no podemos leer tus actividades.',
+    missing_scope: 'Necesitamos permiso para ver todas tus actividades, incluidas las privadas. Vuelve a conectar y deja marcada esa casilla.',
+    state_mismatch: 'La conexión expiró o no es válida. Inténtalo otra vez.',
+    token_error: 'Strava no respondió como esperábamos. Inténtalo otra vez en un momento.',
+    full: 'Estamos en beta con cupo limitado y por ahora ya está lleno. Muy pronto abrimos más lugares.',
   },
   en: {
-    denied: 'You did not give access to Strava. Without it we cannot read your runs.',
-    scope: 'We need permission to see all your activities, including private ones. Connect again and leave that box checked.',
-    state: 'The connection expired or is not valid. Please try again.',
-    exchange: 'Strava did not answer as expected. Try again in a moment.',
+    access_denied: 'You did not give access to Strava. Without it we cannot read your runs.',
+    missing_scope: 'We need permission to see all your activities, including private ones. Connect again and leave that box checked.',
+    state_mismatch: 'The connection expired or is not valid. Please try again.',
+    token_error: 'Strava did not answer as expected. Try again in a moment.',
+    full: 'We are in beta with limited spots and they are full for now. We are opening more very soon.',
   },
 } as const;
 
-export default async function Home({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
-  const { error } = await searchParams;
+export default async function Home({ searchParams }: { searchParams: Promise<{ strava?: string; reason?: string }> }) {
+  const { strava, reason } = await searchParams;
+  const error = strava === 'full' ? 'full' : strava === 'error' ? reason : undefined;
   const session = await readSession();
   const locale = await getLocale();
   const es = locale === 'es';
@@ -68,7 +71,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
                 </form>
               </div>
             ) : (
-              <ConnectWithStrava />
+              <ConnectWithStrava placement={errorText ? 'retry' : 'hero'} />
             )}
             <p className="hero__note">
               {es ? 'Solo lectura · puedes desconectarte cuando quieras · ' : 'Read only · disconnect any time · '}

@@ -13,5 +13,5 @@ export async function POST(req: NextRequest) {
     await clearAthleteCache(session.athleteId);
   }
   await clearSession();
-  return NextResponse.redirect(new URL('/', req.url), 303);
+  return NextResponse.redirect(new URL('/?strava=disconnected', req.url), 303);
 }

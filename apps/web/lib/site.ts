@@ -5,8 +5,8 @@ export const SITE_URL = `https://${SITE_HOST}`;
 export const appUrl = (medium: 'story_card' | 'header' | 'home') =>
   `https://app.w3runn3rs.com/?utm_source=stats&utm_medium=${medium}&utm_campaign=2026_stats`;
 export const APP_HOST = 'app.w3runn3rs.com';
-/** Google Tag Manager container for stats (events to be defined). Loaded in production only. */
-export const GTM_ID = 'GTM-PDFWVM7X';
+/** GA4 measurement ID (property We_Stats, its own web stream). Events go through lib/analytics.ts. */
+export const GA_ID = 'G-DVMBC7LE4W';
 export const MARKETING_URL = 'https://www.w3runn3rs.com';
 export const CONTACT_EMAIL = 'run@w3runn3rs.com';
 export const DATA_EMAIL = 'data@w3runn3rs.com';

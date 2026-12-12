@@ -13,7 +13,7 @@
     "dev": "npm run dev -w @werunners/web",
     "build": "npm run build -w @werunners/web",
     "typecheck": "tsc -p packages/core --noEmit && npm run typecheck -w @werunners/web",
-    "test": "node --import tsx --test packages/core/test/*.test.ts",
+    "test": "node --import tsx --test packages/core/test/*.test.ts apps/web/test/*.test.ts",
     "strava:clear": "node apps/web/scripts/clear-cache.mjs"
   },
   "devDependencies": {
