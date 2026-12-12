@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {
   buildAggregate, buildHeatmap, decodeAggregate, decodePolyline, deriveStats, encodeAggregate, equivalence,
   fmtDistance, fmtElevation, fmtPace, format, fromBase64, funFacts, mergeBestEfforts, needsDetail,
-  cityFinder, placeFacts, type CityRow,
+  cityFinder, placeFacts, cardNumbers, type CityRow,
 } from '../src/index.ts';
 import { detail, encodePolyline, loop, run } from './fixtures/activities.ts';
 
@@ -248,4 +248,37 @@ test('places: a big city absorbs its boroughs; aggregate keeps names and counts 
   assert.deepEqual(es.top[1], { name: 'Small Town', country: 'Bélgica', code: 'BE', runs: '1 carrera', since: 'desde agosto' });
   assert.equal(placeFacts(agg.cities, 'en')!.top[0]!.since, 'since January');
   assert.equal(placeFacts([], 'en'), null);
+});
+
+test('share cards: km ↔ mi, pace, dates, best month (ties go to the latest) and empty months', () => {
+  const agg = buildAggregate([
+    run({ start_date_local: '2026-02-10T07:00:00Z', distance: 21_097, moving_time: 7_200 }),
+    run({ start_date_local: '2026-05-03T07:00:00Z', distance: 21_097, moving_time: 7_000 }),
+    run({ start_date_local: '2026-04-26T07:00:00Z', distance: 42_900, moving_time: 15_000 }),
+    run({ start_date_local: '2026-04-27T07:00:00Z', distance: 1_000, moving_time: 300 }),
+  ], { heatmap: false });
+  // April = 43.9 km, the only month above the Feb/May tie.
+  const es = cardNumbers(deriveStats(agg), 'es');
+  assert.equal(es.unit, 'km');
+  assert.equal(es.total, '86');
+  assert.equal(es.runs, '4');
+  assert.equal(es.hours, '8');
+  assert.equal(es.bestMonth, 3);
+  assert.equal(es.monthly[0], 0);
+  assert.equal(es.longest, '42.9');
+  assert.equal(es.longestDate, '26 de abril');
+  assert.equal(es.daysInYear, 365);
+  assert.match(es.pace!, /^\d+:\d\d$/);
+  const en = cardNumbers(deriveStats(agg), 'en');
+  assert.equal(en.unit, 'mi');
+  assert.equal(en.total, '53');
+  assert.equal(en.longest, '26.7');
+  assert.equal(en.longestDate, 'April 26');
+
+  const tie = buildAggregate([
+    run({ start_date_local: '2026-02-10T07:00:00Z', distance: 10_000 }),
+    run({ start_date_local: '2026-05-03T07:00:00Z', distance: 10_000 }),
+  ], { heatmap: false });
+  assert.equal(cardNumbers(deriveStats(tie), 'es').bestMonth, 4, 'tie → most recent month');
+  assert.equal(cardNumbers(deriveStats(buildAggregate([], { heatmap: false })), 'es').bestMonth, null);
 });

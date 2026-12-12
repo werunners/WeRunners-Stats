@@ -10,6 +10,7 @@ import type { StatsData, SyncResult } from '@/lib/stats';
 import { activityBucket, roundTo, track, type Events } from '@/lib/analytics';
 import { demoAggregate } from '@/lib/demoData';
 import { APP_HOST, promoUrl } from '@/lib/site';
+import { SharePanel } from './cards/SharePanel';
 import { HeatmapCanvas } from './HeatmapCanvas';
 import { Loader, LOADER_PHRASES, PHRASE_MS } from './Loader';
 import {
@@ -305,13 +306,7 @@ function Cards({ agg, locale, setLocale }: { agg: RunAggregate; locale: Locale; 
       </div>
 
       {end ? (
-        <div className="wr-fade" style={{ width: DESIGN_W * scale, textAlign: 'center', padding: 24, display: 'flex', flexDirection: 'column', gap: 16, alignItems: 'center' }}>
-          <p style={{ fontSize: 28, fontWeight: 700, margin: 0 }}>{t('Ese fue tu 2026.', 'That was your 2026.')}</p>
-          <p style={{ color: C.muted, margin: 0 }}>{t('Tu tarjeta para compartir viene en camino.', 'Your share card is on its way.')}</p>
-          <button onClick={() => setI(0)} style={{ background: C.now, color: C.bg, border: 0, padding: '12px 20px', fontWeight: 700 }}>
-            {t('Ver de nuevo', 'Watch again')}
-          </button>
-        </div>
+        <SharePanel agg={agg} s={s} locale={locale} width={Math.min(DESIGN_W * scale - 32, 480)} onRestart={() => setI(0)} />
       ) : (
         <div
           onClick={(e) => {

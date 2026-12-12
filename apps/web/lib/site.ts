@@ -8,6 +8,11 @@ export const appUrl = (medium: 'header' | 'home') =>
 export const promoUrl = (promoId: string) =>
   `https://app.w3runn3rs.com/?utm_source=stats&utm_medium=promo_card&utm_campaign=${promoId}`;
 export const APP_HOST = 'app.w3runn3rs.com';
+
+export type ShareSource = 'x' | 'facebook' | 'linkedin' | 'farcaster' | 'instagram' | 'share_sheet';
+/** Link that travels with a shared card, so GA4 can tell which network and which card brought the visit. */
+export const shareUrl = (source: ShareSource, cardId: string) =>
+  `${SITE_URL}/?utm_source=${source}&utm_medium=social_share&utm_campaign=2026_stats&utm_content=${cardId}`;
 /** GA4 measurement ID (property We_Stats, its own web stream). Events go through lib/analytics.ts. */
 export const GA_ID = 'G-DVMBC7LE4W';
 /** Date of the current /terms and /privacy. Changing it asks returning athletes to accept again. */

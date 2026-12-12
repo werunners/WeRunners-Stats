@@ -361,3 +361,54 @@ export function placeFacts(cities: readonly CityVisit[], locale: Locale, limit =
   }));
   return { headline, top };
 }
+
+/* ---------- Share cards (fase 2): numbers already in the locale's units ---------- */
+
+export interface CardNumbers {
+  /** "1,231" (km) / "765" (mi), no decimals. */
+  total: string;
+  unit: 'km' | 'mi';
+  runs: string;
+  /** Moving time in whole hours. */
+  hours: string;
+  /** "6:28" per km / "10:24" per mi; null without timed runs. */
+  pace: string | null;
+  /** 12 monthly distances in the unit, rounded (for bar heights and labels). */
+  monthly: number[];
+  /** The same values formatted ("1,342"). */
+  monthlyText: string[];
+  /** Month with the most distance (ties go to the most recent); null when every month is 0. */
+  bestMonth: number | null;
+  /** "42.9" in the unit, or null. */
+  longest: string | null;
+  /** "26 de abril" / "April 26". */
+  longestDate: string | null;
+  daysRunning: string;
+  daysInYear: number;
+}
+
+export function cardNumbers(stats: WrappedStats, locale: Locale): CardNumbers {
+  const es = locale === 'es';
+  const toUnit = (m: number) => (es ? m / 1000 : m / METERS_PER_MILE);
+  const monthly = stats.monthlyMeters.map((m) => Math.round(toUnit(m)));
+  let bestMonth: number | null = null;
+  stats.monthlyMeters.forEach((m, i) => {
+    if (m > 0 && (bestMonth === null || m >= stats.monthlyMeters[bestMonth]!)) bestMonth = i;
+  });
+  const y = stats.year;
+  const leap = (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
+  return {
+    total: fmtNumber(toUnit(stats.meters), locale),
+    unit: es ? 'km' : 'mi',
+    runs: fmtNumber(stats.runs, locale),
+    hours: fmtNumber(Math.round(stats.movingSeconds / 3600), locale),
+    pace: stats.paceSecondsPerKm === null ? null : clock(stats.paceSecondsPerKm * (es ? 1 : METERS_PER_MILE / 1000)),
+    monthly,
+    monthlyText: monthly.map((v) => fmtNumber(v, locale)),
+    bestMonth,
+    longest: stats.longestRun ? fmtNumber(toUnit(stats.longestRun.meters), locale, 1) : null,
+    longestDate: stats.longestRun ? fmtDate(stats.longestRun.date, locale) : null,
+    daysRunning: fmtNumber(stats.daysRunning, locale),
+    daysInYear: leap ? 366 : 365,
+  };
+}

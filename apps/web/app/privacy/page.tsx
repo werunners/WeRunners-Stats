@@ -41,6 +41,7 @@ export default async function PrivacyPage() {
               <li>Con el punto de inicio de cada carrera calculamos en qué ciudad y país corriste, usando una base de ciudades de <a href="https://www.geonames.org">GeoNames</a> (CC BY 4.0) que vive en nuestro servidor; no se envía a ningún servicio externo. Solo guardamos el nombre de la ciudad, el país y cuántas carreras hiciste ahí, nunca el punto exacto.</li>
               <li>Tus tarjetas no incluyen nombres ni descripciones de actividades, calles ni coordenadas. El mapa de rutas es una imagen de intensidad sin mapa base ni ubicaciones.</li>
               <li>No vendemos tus datos, no los compartimos con otras personas y no los usamos para entrenar modelos de inteligencia artificial.</li>
+              <li>La imagen para compartir se genera en tu navegador y no pasa por nuestro servidor. Tú decides si la publicas y dónde; no lleva tu nombre, tu ciudad ni coordenadas.</li>
             </ul>
             <h2>Qué guardamos y por cuánto tiempo</h2>
             <ul>
@@ -86,6 +87,7 @@ export default async function PrivacyPage() {
               <li>From each run&apos;s start point we work out the city and country where you ran, using a <a href="https://www.geonames.org">GeoNames</a> city list (CC BY 4.0) that lives on our server; nothing is sent to an outside service. We keep only the city name, the country and how many runs you did there, never the exact point.</li>
               <li>Your cards include no activity names or descriptions, streets or coordinates. The routes map is an intensity image with no base map or locations.</li>
               <li>We never sell your data, share it with other people or use it to train artificial intelligence models.</li>
+              <li>The share image is made in your browser and never goes through our server. You decide whether and where to post it; it carries no name, city or coordinates.</li>
             </ul>
             <h2>What we keep and for how long</h2>
             <ul>
