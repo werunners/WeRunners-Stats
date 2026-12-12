@@ -18,7 +18,6 @@ export const metadata: Metadata = {
     description: 'Connect your Strava and compare your running year with 2025.',
   },
   twitter: { card: 'summary_large_image', site: '@w3runn3rs' },
-  robots: { index: false, follow: false },
 };
 
 export const viewport: Viewport = { themeColor: BRAND.navyDeep, colorScheme: 'dark' };

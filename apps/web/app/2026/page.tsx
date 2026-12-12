@@ -3,7 +3,8 @@ import { Story } from '@/components/Story';
 import { getLocale } from '@/lib/locale';
 import { readSession } from '@/lib/session';
 
-export const metadata = { title: 'Your 2026 · We Runners 2026 Stats' };
+/** Personal page behind Strava login: never indexed. */
+export const metadata = { title: 'Your 2026 · We Runners 2026 Stats', robots: { index: false, follow: false } };
 
 /** Loader and story cards. `?demo=1` (development only) uses made-up data. */
 export default async function YearPage({ searchParams }: { searchParams: Promise<{ demo?: string }> }) {

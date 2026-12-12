@@ -53,43 +53,50 @@ function CardFrame({ title, children }: { title: string; children: ReactNode }) 
 function PromoCard({ s, locale }: { s: WrappedStats; locale: Locale }) {
   const t = (es: string, en: string) => L(es, en)(locale);
   const dist = `${fmtNumber(toUnit(s.meters, locale), locale)} ${unit(locale)}`;
-  // Illustrative leaderboard: no real clubs, only "your club" named.
+  // Illustrative leaderboard (positions are not real standings): We Runners clubs around "your" one.
   const board = [
-    { rank: 1, w: 92, you: false },
-    { rank: 2, w: 78, you: true },
-    { rank: 3, w: 64, you: false },
-    { rank: 4, w: 51, you: false },
+    { rank: 1, w: 92, name: 'Solo Running Club', logo: '/images/logo-solo.webp' },
+    { rank: 2, w: 78, name: null, logo: null },
+    { rank: 3, w: 66, name: 'Higher Running ↑', logo: '/images/logo-higher.webp' },
+    { rank: 4, w: 56, name: 'Hayahay', logo: '/images/logo-hayanay.webp' },
   ];
   const pillars: [string, string][] = [
-    [t('Un runner, un club', 'One runner, one club'), t('Tu esfuerzo es de tu club, no se reparte entre varios.', 'Your effort belongs to your club, not split across many.')],
+    [t('Un runner, un running club', 'One runner, one running club'), t('Tu esfuerzo es de tu club, no se reparte entre varios.', 'Your effort belongs to your club, not split across many.')],
     [t('Tus datos cuentan', 'Your data counts'), t('Conecta Garmin, Polar o Suunto y cada km suma solo.', 'Connect Garmin, Polar or Suunto and every mile adds up.')],
-    [t('Clubes de todo el mundo', 'Clubs worldwide'), t('Leaderboards cada semana y cada mes.', 'Leaderboards every week and every month.')],
+    [t('Running clubs de todo el mundo', 'Running clubs worldwide'), t('Leaderboards cada semana y cada mes.', 'Leaderboards every week and every month.')],
   ];
   return (
     <div style={{ width: DESIGN_W, height: DESIGN_H, padding: `40px ${PAD}px ${PAD}px`, background: `radial-gradient(120% 70% at 100% 0%, ${C.now}26 0%, transparent 55%), ${C.bg}`, display: 'flex', flexDirection: 'column', gap: 18, overflow: 'hidden' }}>
       <header style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/brand/werunners-logo-white.svg" alt="" width={34} />
-        <span style={{ fontSize: 13, letterSpacing: 1, textTransform: 'uppercase', color: C.muted }}>{t('Esto es We Runners', 'This is We Runners')}</span>
+        <div style={{ display: 'grid', gap: 2 }}>
+          <span style={{ fontSize: 16, fontWeight: 700 }}>We Runners</span>
+          <span style={{ fontSize: 12, color: C.muted }}>{t('El hub global de running clubs', 'The global hub for running clubs')}</span>
+        </div>
       </header>
 
       <h2 style={{ margin: 0, fontSize: 30, lineHeight: 1.1 }}>
         {t('Tus ', 'Your ')}<span style={{ color: C.now }}>{dist}</span>
-        {t(' pueden sumar para tu club.', ' can count for your club.')}
+        {t(' pueden sumar para tu running club.', ' can count for your running club.')}
       </h2>
 
-      <div aria-hidden style={{ display: 'grid', gap: 6 }}>
+      <div aria-hidden style={{ display: 'grid', gap: 8 }}>
         {board.map((r) => (
           <div key={r.rank} style={{ display: 'grid', gridTemplateColumns: '22px 1fr', gap: 10, alignItems: 'center' }}>
-            <span style={{ fontSize: 14, fontWeight: 700, color: r.you ? C.now : C.muted }}>{r.rank}</span>
-            <div style={{ height: r.you ? 34 : 22, width: `${r.w}%`, borderRadius: '0 6px 6px 0', background: r.you ? C.now : C.track, border: r.you ? 'none' : `1px solid ${C.grid}`, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: r.you ? '0 12px' : 0, color: C.bg, fontWeight: 700, fontSize: 14 }}>
-              {r.you && (
-                <>
-                  <span>{t('Tu club', 'Your club')}</span>
-                  <span>+{dist}</span>
-                </>
-              )}
-            </div>
+            <span style={{ fontSize: 14, fontWeight: 700, color: r.name ? C.muted : C.now }}>{r.rank}</span>
+            {r.name ? (
+              <div style={{ height: 30, width: `${r.w}%`, borderRadius: '0 6px 6px 0', background: C.track, border: `1px solid ${C.grid}`, display: 'flex', alignItems: 'center', gap: 8, padding: '0 8px', color: C.text, fontSize: 13, whiteSpace: 'nowrap', overflow: 'hidden' }}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={r.logo!} alt="" width={20} height={20} style={{ borderRadius: '50%', objectFit: 'cover', flexShrink: 0 }} />
+                <span>{r.name}</span>
+              </div>
+            ) : (
+              <div style={{ height: 34, width: `${r.w}%`, borderRadius: '0 6px 6px 0', background: C.now, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 12px', color: C.bg, fontWeight: 700, fontSize: 14 }}>
+                <span>{t('Tu club', 'Your club')}</span>
+                <span>+{dist}</span>
+              </div>
+            )}
           </div>
         ))}
       </div>
@@ -114,7 +121,7 @@ function PromoCard({ s, locale }: { s: WrappedStats; locale: Locale }) {
           onClick={(e) => e.stopPropagation()}
           style={{ width: '100%', textAlign: 'center', background: C.now, color: C.bg, padding: '14px 20px', fontWeight: 700, fontSize: 17, textDecoration: 'none', borderRadius: 6 }}
         >
-          {t('Únete gratis a tu club →', 'Join your club for free →')}
+          {t('Únete gratis a We Runners →', 'Join We Runners for free →')}
         </a>
         <span style={{ fontSize: 12, color: C.muted }}>{APP_HOST}</span>
       </div>
@@ -271,11 +278,12 @@ function Cards({ agg, locale, setLocale }: { agg: RunAggregate; locale: Locale; 
   );
 }
 
-type Phase = { kind: 'loading'; detail: string | null } | { kind: 'ready'; agg: RunAggregate } | { kind: 'error'; message: string };
+/** `data`: real loading progress, 0–1. */
+type Phase = { kind: 'loading'; detail: string | null; data: number } | { kind: 'ready'; agg: RunAggregate } | { kind: 'error'; message: string };
 
 export function Story({ demo, initialLocale }: { demo: boolean; initialLocale: Locale }) {
   const [locale, setLocale] = useState<Locale>(initialLocale);
-  const [phase, setPhase] = useState<Phase>({ kind: 'loading', detail: null });
+  const [phase, setPhase] = useState<Phase>({ kind: 'loading', detail: null, data: 0.05 });
 
   const changeLocale = useCallback((l: Locale) => {
     document.cookie = `wr_lang=${l}; path=/; max-age=31536000; samesite=lax`;
@@ -302,9 +310,12 @@ export function Story({ demo, initialLocale }: { demo: boolean; initialLocale: L
       };
       let data = await get();
       let fetched = 0;
+      // Real progress: first read 15%, long runs up to 95%, final rebuild 100%.
+      const step = (done: number, all: number) => 0.15 + (0.8 * done) / all;
+      setPhase({ kind: 'loading', detail: null, data: data.progress.total ? step(data.progress.done, data.progress.total) : 0.95 });
       // Best efforts need one request per long run; fetch them in short rounds.
       while (data.progress.done < data.progress.total) {
-        setPhase({ kind: 'loading', detail: detail(data.progress.done, data.progress.total) });
+        setPhase({ kind: 'loading', detail: detail(data.progress.done, data.progress.total), data: step(data.progress.done, data.progress.total) });
         const r = await fetch('/api/stats/sync', { method: 'POST' });
         if (!r.ok) break;
         const sync = (await r.json()) as SyncResult;
@@ -313,11 +324,18 @@ export function Story({ demo, initialLocale }: { demo: boolean; initialLocale: L
         data = { ...data, progress: sync.progress };
       }
       // Rebuild only when new best efforts arrived.
-      if (fetched) data = await get();
+      if (fetched) {
+        setPhase({ kind: 'loading', detail: null, data: 0.95 });
+        data = await get();
+      }
       return data.aggregate;
     }
 
-    Promise.all([load(), minimum])
+    const loaded = load().then((agg) => {
+      setPhase({ kind: 'loading', detail: null, data: 1 });
+      return agg;
+    });
+    Promise.all([loaded, minimum])
       .then(([agg]) => setPhase({ kind: 'ready', agg }))
       .catch((e: Error) => {
         if (e.message === 'auth') window.location.href = '/';
@@ -325,7 +343,7 @@ export function Story({ demo, initialLocale }: { demo: boolean; initialLocale: L
       });
   }, [demo, initialLocale]);
 
-  if (phase.kind === 'loading') return <Loader locale={locale} detail={phase.detail} />;
+  if (phase.kind === 'loading') return <Loader locale={locale} detail={phase.detail} data={phase.data} />;
   if (phase.kind === 'error') {
     return (
       <main style={{ minHeight: '100dvh', display: 'grid', placeItems: 'center', padding: 24, textAlign: 'center' }}>

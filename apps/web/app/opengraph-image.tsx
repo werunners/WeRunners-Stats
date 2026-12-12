@@ -30,15 +30,15 @@ async function font(weight: number, text: string): Promise<ArrayBuffer | null> {
   }
 }
 
-const dataUri = async (file: string, type: string) =>
-  `data:${type};base64,${(await readFile(path.join(process.cwd(), file))).toString('base64')}`;
+// Literal paths, so the build traces only these files.
+const toDataUri = (buf: Buffer, type: string) => `data:${type};base64,${buf.toString('base64')}`;
 
 export default async function OpengraphImage() {
   // og-heatmap.jpg: Chaps's own heatmap, exported by him for this image (no base map, no coordinates).
   const [bg, logo, heat] = await Promise.all([
-    dataUri('assets/og-bg.jpg', 'image/jpeg'),
-    dataUri('public/brand/werunners-logo-white.svg', 'image/svg+xml'),
-    dataUri('assets/og-heatmap.jpg', 'image/jpeg'),
+    readFile(path.join(process.cwd(), 'assets/og-bg.jpg')).then((b) => toDataUri(b, 'image/jpeg')),
+    readFile(path.join(process.cwd(), 'public/brand/werunners-logo-white.svg')).then((b) => toDataUri(b, 'image/svg+xml')),
+    readFile(path.join(process.cwd(), 'assets/og-heatmap.jpg')).then((b) => toDataUri(b, 'image/jpeg')),
   ]);
   const text = `We Runners Your 2026 Stats Connect your Strava and compare your year with 2025 ${SITE_HOST} mi runs hours Miles per month Sample ${SAMPLE.miles}${SAMPLE.runs}${SAMPLE.hours} ${MONTHS.join(' ')}`;
   const [regular, bold] = await Promise.all([font(400, text), font(700, text)]);
