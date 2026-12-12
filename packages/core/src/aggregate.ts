@@ -1,6 +1,7 @@
 import type { BestEfforts, PreviousYear, RunAggregate, StravaActivity } from './types.ts';
 import { daysInYear, localParts } from './time.ts';
 import { buildHeatmap, type HeatmapOptions } from './heatmap.ts';
+import { tallyCities, type Place } from './places.ts';
 
 export const STATS_YEAR = 2026;
 export const PREVIOUS_YEAR = 2025;
@@ -38,6 +39,7 @@ export function emptyAggregate(): RunAggregate {
     bestEfforts: {},
     bestEffortsSource: 'pending',
     heatmap: null,
+    cities: [],
     previous: null,
   };
 }
@@ -68,6 +70,8 @@ export interface BuildOptions {
   /** 'pending' while details are still being fetched. */
   bestEffortsSource?: RunAggregate['bestEffortsSource'];
   heatmap?: HeatmapOptions | false;
+  /** Start point → city (see places.ts). Without it, no cities are counted. */
+  cityAt?: (lat: number, lon: number) => Place | null;
 }
 
 /** Full-year 2025 totals; 2026 is compared as it stands (decided Dec 11, 2026). */
@@ -102,6 +106,7 @@ export function buildAggregate(
 ): RunAggregate {
   const agg = emptyAggregate();
   const starts = new Set<string>();
+  const visits: { place: Place; month: number }[] = [];
 
   const runs = activities.filter(isYearRun).sort((a, b) => a.start_date_local.localeCompare(b.start_date_local));
   for (const a of runs) {
@@ -147,7 +152,11 @@ export function buildAggregate(
       agg.cadence.runs++;
     }
     const s = a.start_latlng;
-    if (s && s.length === 2) starts.add(`${Math.round(s[0]! * 100)}:${Math.round(s[1]! * 100)}`);
+    if (s && s.length === 2) {
+      starts.add(`${Math.round(s[0]! * 100)}:${Math.round(s[1]! * 100)}`);
+      const place = opts.cityAt?.(s[0]!, s[1]!);
+      if (place) visits.push({ place, month });
+    }
   }
 
   // Whole meters: enough precision and a smaller payload.
@@ -157,6 +166,7 @@ export function buildAggregate(
   agg.monthlyPaceMeters = agg.monthlyPaceMeters.map(Math.round);
   if (agg.longestRun) agg.longestRun.meters = Math.round(agg.longestRun.meters);
   agg.startCells = starts.size;
+  agg.cities = tallyCities(visits);
 
   agg.previous = previousYear(activities);
 

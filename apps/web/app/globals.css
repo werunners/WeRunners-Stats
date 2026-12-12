@@ -46,6 +46,45 @@ button {
   .wr-fade, .wr-pulse { animation: none; }
 }
 
+/* Card motion: each card replays it when it mounts. Delays come from --d. */
+@keyframes wr-grow-y { from { transform: scaleY(0); } }
+@keyframes wr-grow-x { from { transform: scaleX(0); } }
+@keyframes wr-radial { from { transform: scale(0) rotate(-20deg); opacity: 0; } }
+@keyframes wr-pop {
+  0% { transform: scale(0); }
+  70% { transform: scale(1.35); }
+  100% { transform: scale(1); }
+}
+@keyframes wr-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes wr-rise { from { opacity: 0; transform: translateY(16px); } }
+@keyframes wr-appear { from { opacity: 0; } }
+@keyframes wr-reveal { from { opacity: 0; transform: scale(1.08); filter: blur(10px); } }
+@keyframes wr-glow {
+  0%, 100% { filter: drop-shadow(0 0 0 rgba(99, 248, 7, 0)); }
+  50% { filter: drop-shadow(0 0 10px rgba(99, 248, 7, 0.75)); }
+}
+.wr-card > * { animation: wr-rise 550ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.wr-card > *:nth-child(2) { animation-delay: 90ms; }
+.wr-card > *:nth-child(3) { animation-delay: 180ms; }
+.wr-card > *:nth-child(4) { animation-delay: 270ms; }
+.wr-card > *:nth-child(5) { animation-delay: 360ms; }
+.wr-card > *:nth-child(6) { animation-delay: 450ms; }
+.wr-card > *:nth-child(n + 7) { animation-delay: 540ms; }
+.wr-grow-y { transform-box: fill-box; transform-origin: 50% 100%; animation: wr-grow-y 750ms cubic-bezier(0.2, 0.8, 0.2, 1) var(--d, 0ms) both; }
+.wr-grow-x { transform-box: fill-box; transform-origin: 0 50%; animation: wr-grow-x 900ms cubic-bezier(0.2, 0.8, 0.2, 1) var(--d, 0ms) both; }
+.wr-radial { transform-box: view-box; transform-origin: 150px 150px; animation: wr-radial 600ms cubic-bezier(0.2, 0.8, 0.2, 1) var(--d, 0ms) both; }
+.wr-pop { transform-box: fill-box; transform-origin: center; animation: wr-pop 500ms cubic-bezier(0.3, 1.4, 0.5, 1) var(--d, 0ms) both; }
+.wr-draw { stroke-dasharray: 1; animation: wr-draw 1300ms ease-in-out var(--d, 0ms) both; }
+.wr-appear { animation: wr-appear 900ms ease-out var(--d, 0ms) both; }
+.wr-reveal { animation: wr-reveal 1500ms cubic-bezier(0.2, 0.8, 0.2, 1) var(--d, 0ms) both; }
+/* The highlight of a chart grows, then glows twice. */
+.wr-grow-y.wr-glow { animation: wr-grow-y 750ms cubic-bezier(0.2, 0.8, 0.2, 1) var(--d, 0ms) both, wr-glow 1400ms ease-in-out calc(var(--d, 0ms) + 750ms) 2; }
+.wr-grow-x.wr-glow { animation: wr-grow-x 900ms cubic-bezier(0.2, 0.8, 0.2, 1) var(--d, 0ms) both, wr-glow 1400ms ease-in-out calc(var(--d, 0ms) + 900ms) 2; }
+.wr-radial.wr-glow { animation: wr-radial 600ms cubic-bezier(0.2, 0.8, 0.2, 1) var(--d, 0ms) both, wr-glow 1400ms ease-in-out calc(var(--d, 0ms) + 600ms) 2; }
+@media (prefers-reduced-motion: reduce) {
+  .wr-card > *, .wr-grow-y, .wr-grow-x, .wr-radial, .wr-pop, .wr-draw, .wr-appear, .wr-reveal, .wr-glow { animation: none !important; }
+}
+
 /* ---------- Site (home, privacy): same look as www.w3runn3rs.com ---------- */
 .site-wrap { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
 .site-muted { color: rgba(253, 249, 249, 0.68); }
@@ -66,6 +105,10 @@ button {
 .hero__subtitle { margin: 0; color: var(--neon); font-size: clamp(22px, 3.4vw, 34px); font-weight: 700; line-height: 1.15; }
 .hero__body { margin: 0; font-size: clamp(16px, 2vw, 19px); line-height: 1.6; max-width: 640px; color: rgba(253, 249, 249, 0.82); }
 .hero__note { margin: 0; font-size: 14px; color: rgba(253, 249, 249, 0.7); }
+.consent { display: inline-flex; align-items: flex-start; gap: 10px; max-width: 420px; font-size: 14px; line-height: 1.45; color: rgba(253, 249, 249, 0.85); text-align: left; cursor: pointer; }
+.consent input { width: 18px; height: 18px; margin: 1px 0 0; flex-shrink: 0; accent-color: var(--neon); cursor: pointer; }
+.consent a { color: var(--off-white); text-decoration: underline; text-underline-offset: 3px; }
+.consent__warn { margin: -4px 0 0; font-size: 14px; font-weight: 700; color: var(--neon); }
 .hero__scroll { position: absolute; right: 32px; bottom: 32px; z-index: 1; width: 40px; height: 40px; border: 1px solid rgba(253, 249, 249, 0.4); border-radius: 50%; display: grid; place-items: center; animation: wr-bounce 1.6s infinite; }
 @keyframes wr-bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
 

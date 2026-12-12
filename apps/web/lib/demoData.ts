@@ -54,5 +54,14 @@ export function demoAggregate(): RunAggregate {
     { id: 2, start_date_local: '2026-05-17T07:00:00Z', best_efforts: [{ name: '10K', distance: 10000, elapsed_time: 3_265, moving_time: 3_265, start_date_local: '2026-05-17T07:00:00Z' }] },
     { id: 3, start_date_local: '2026-08-30T07:00:00Z', best_efforts: [{ name: 'Half-Marathon', distance: 21097, elapsed_time: 7_420, moving_time: 7_420, start_date_local: '2026-08-30T07:00:00Z' }] },
   ]);
-  return buildAggregate(acts, { bestEfforts, bestEffortsSource: 'api' });
+  const agg = buildAggregate(acts, { bestEfforts, bestEffortsSource: 'api' });
+  // Made-up travel year for the demo (no geocoding with fake coordinates).
+  agg.cities = [
+    { name: 'Mexico City', country: 'MX', runs: 131, firstMonth: 0 },
+    { name: 'Monterrey', country: 'MX', runs: 6, firstMonth: 2 },
+    { name: 'Rome', country: 'IT', runs: 4, firstMonth: 4 },
+    { name: 'Brugge', country: 'BE', runs: 3, firstMonth: 7 },
+    { name: 'London', country: 'GB', runs: 2, firstMonth: 9 },
+  ];
+  return agg;
 }

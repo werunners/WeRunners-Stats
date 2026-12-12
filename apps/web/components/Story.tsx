@@ -13,7 +13,10 @@ import { APP_HOST, promoUrl } from '@/lib/site';
 import { HeatmapCanvas } from './HeatmapCanvas';
 import { Loader, LOADER_PHRASES, PHRASE_MS } from './Loader';
 import {
-  BestTimes, C, Cumulative, DistanceBars, Everests, Hero, HourClock, L, Legend, MonthlyBars, PaceLine, Route,
+  CountUp,
+  DistanceQuote,
+  Places,
+  BestTimes, C, Cumulative, DistanceBars, Everests, Hero, HourBars, L, Legend, MonthlyBars, PaceLine,
   toUnit, unit, VersusRows, WeekdayBars, WeeklyRhythm,
 } from './charts';
 
@@ -36,7 +39,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 
 function CardFrame({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div style={{ width: DESIGN_W, height: DESIGN_H, padding: `26px ${PAD}px 14px`, background: C.bg, display: 'flex', flexDirection: 'column', gap: 16, overflow: 'hidden' }}>
+    <div className="wr-card" style={{ width: DESIGN_W, height: DESIGN_H, padding: `26px ${PAD}px 14px`, background: C.bg, display: 'flex', flexDirection: 'column', gap: 16, overflow: 'hidden' }}>
       <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
         <h2 style={{ margin: 0, fontSize: 26, lineHeight: 1.1 }}>{title}</h2>
         <span style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, color: C.muted, flexShrink: 0 }}>
@@ -74,7 +77,7 @@ function PromoCard({ s, locale }: { s: WrappedStats; locale: Locale }) {
     [t('Running clubs de todo el mundo', 'Running clubs worldwide'), t('Leaderboards cada semana y cada mes.', 'Leaderboards every week and every month.')],
   ];
   return (
-    <div style={{ width: DESIGN_W, height: DESIGN_H, padding: `40px ${PAD}px ${PAD}px`, background: `radial-gradient(120% 70% at 100% 0%, ${C.now}26 0%, transparent 55%), ${C.bg}`, display: 'flex', flexDirection: 'column', gap: 18, overflow: 'hidden' }}>
+    <div className="wr-card" style={{ width: DESIGN_W, height: DESIGN_H, padding: `40px ${PAD}px ${PAD}px`, background: `radial-gradient(120% 70% at 100% 0%, ${C.now}26 0%, transparent 55%), ${C.bg}`, display: 'flex', flexDirection: 'column', gap: 18, overflow: 'hidden' }}>
       <header style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/brand/werunners-logo-white.svg" alt="" width={34} />
@@ -90,17 +93,17 @@ function PromoCard({ s, locale }: { s: WrappedStats; locale: Locale }) {
       </h2>
 
       <div aria-hidden style={{ display: 'grid', gap: 8 }}>
-        {board.map((r) => (
+        {board.map((r, k) => (
           <div key={r.rank} style={{ display: 'grid', gridTemplateColumns: '22px 1fr', gap: 10, alignItems: 'center' }}>
             <span style={{ fontSize: 14, fontWeight: 700, color: r.name ? C.muted : C.now }}>{r.rank}</span>
             {r.name ? (
-              <div style={{ height: 30, width: `${r.w}%`, borderRadius: '0 6px 6px 0', background: C.track, border: `1px solid ${C.grid}`, display: 'flex', alignItems: 'center', gap: 8, padding: '0 8px', color: C.text, fontSize: 13, whiteSpace: 'nowrap', overflow: 'hidden' }}>
+              <div className="wr-grow-x" style={{ ['--d' as string]: `${500 + k * 140}ms`, height: 30, width: `${r.w}%`, borderRadius: '0 6px 6px 0', background: C.track, border: `1px solid ${C.grid}`, display: 'flex', alignItems: 'center', gap: 8, padding: '0 8px', color: C.text, fontSize: 13, whiteSpace: 'nowrap', overflow: 'hidden' }}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={r.logo!} alt="" width={20} height={20} style={{ borderRadius: '50%', objectFit: 'cover', flexShrink: 0 }} />
                 <span>{r.name}</span>
               </div>
             ) : (
-              <div style={{ height: 34, width: `${r.w}%`, borderRadius: '0 6px 6px 0', background: C.now, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 12px', color: C.bg, fontWeight: 700, fontSize: 14 }}>
+              <div className="wr-grow-x wr-glow" style={{ ['--d' as string]: `${500 + k * 140}ms`, height: 34, width: `${r.w}%`, borderRadius: '0 6px 6px 0', background: C.now, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 12px', color: C.bg, fontWeight: 700, fontSize: 14 }}>
                 <span>{t('Tu club', 'Your club')}</span>
                 <span>+{dist}</span>
               </div>
@@ -189,7 +192,7 @@ function cards(agg: RunAggregate, s: WrappedStats, locale: Locale) {
 
     <CardFrame key="rutas" title={t('Tus rutas', 'Your routes')}>
       {agg.heatmap ? (
-        <div style={{ margin: `0 -${PAD}px` }}>
+        <div className="wr-reveal" style={{ margin: `0 -${PAD}px`, ['--d' as string]: '250ms' }}>
           <HeatmapCanvas heatmap={agg.heatmap} size={DESIGN_W} />
         </div>
       ) : (
@@ -197,7 +200,7 @@ function cards(agg: RunAggregate, s: WrappedStats, locale: Locale) {
       )}
       <div style={{ marginTop: 'auto' }}>
         <div style={{ fontSize: 64, fontWeight: 700, lineHeight: 1, color: C.now }}>
-          {fmtNumber(toUnit(s.meters, locale), locale)} <span style={{ fontSize: 24, color: C.text }}>{unit(locale)}</span>
+          <CountUp value={toUnit(s.meters, locale)} format={(v) => fmtNumber(v, locale)} duration={1600} wait={900} /> <span style={{ fontSize: 24, color: C.text }}>{unit(locale)}</span>
         </div>
         <div style={{ fontSize: 15, marginTop: 6 }}>
           {fmtNumber(s.runs, locale)} {t('actividades por tus calles', 'runs through your streets')}
@@ -221,15 +224,20 @@ function cards(agg: RunAggregate, s: WrappedStats, locale: Locale) {
 
     <CardFrame key="curiosos" title={t('Tu año en datos curiosos', 'Your year, fun facts')}>
       <FunTiles s={s} locale={locale} />
-      <Section title={t('A qué hora sales a correr', 'When you head out')}>
-        <HourClock s={s} locale={locale} size={112} />
-      </Section>
-      <Section title={t('Desnivel', 'Elevation')}>
-        <Everests s={s} locale={locale} height={50} />
-      </Section>
-      <Section title={t('Tu distancia', 'Your distance')}>
-        <Route s={s} locale={locale} W={INNER} />
-      </Section>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
+        <Section title={t('A qué hora sales', 'When you head out')}>
+          <HourBars s={s} locale={locale} />
+        </Section>
+        <Section title={t('Desnivel', 'Elevation')}>
+          <Everests s={s} locale={locale} height={84} compact />
+        </Section>
+      </div>
+      {agg.cities.length > 0 && (
+        <Section title={t('Dónde corriste', 'Where you ran')}>
+          <Places cities={agg.cities} locale={locale} />
+        </Section>
+      )}
+      <DistanceQuote s={s} locale={locale} />
     </CardFrame>,
   ];
 }

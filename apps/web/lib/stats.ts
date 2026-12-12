@@ -3,6 +3,7 @@ import {
   buildAggregate, decodePolyline, effortNames, haversineKm, isYearRun, mergeBestEfforts, needsDetail,
   RUN_SPORT_TYPES, type RunAggregate, type StravaActivity, type StravaActivityDetail,
 } from '@werunners/core';
+import { cityAt } from './places';
 import type { Session } from './session';
 import {
   fetchDetail, getAthlete, getCachedDetail, listActivities, pauseUntil, rateState, StravaError,
@@ -56,6 +57,7 @@ export async function loadDebugData(session: Session, refresh: boolean): Promise
   const aggregate = buildAggregate(activities, {
     bestEfforts: mergeBestEfforts(details),
     bestEffortsSource: pending.length ? 'pending' : 'api',
+    cityAt: await cityAt(),
   });
 
   const bySportType: Record<string, number> = {};
@@ -115,6 +117,7 @@ export async function loadStats(session: Session): Promise<StatsData> {
     aggregate: buildAggregate(activities, {
       bestEfforts: mergeBestEfforts(details),
       bestEffortsSource: pending.length ? 'pending' : 'api',
+      cityAt: await cityAt(),
     }),
     progress: { done: eligible.length - pending.length, total: eligible.length },
   };

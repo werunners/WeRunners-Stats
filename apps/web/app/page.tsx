@@ -1,9 +1,10 @@
+import { cookies } from 'next/headers';
 import { ConnectWithStrava } from '@/components/ConnectWithStrava';
 import { Footer } from '@/components/site/Footer';
 import { Header } from '@/components/site/Header';
 import { getLocale } from '@/lib/locale';
 import { readSession } from '@/lib/session';
-import { appUrl, MARKETING_URL } from '@/lib/site';
+import { appUrl, MARKETING_URL, TERMS_COOKIE, TERMS_VERSION } from '@/lib/site';
 
 const ERRORS = {
   es: {
@@ -26,6 +27,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ s
   const { strava, reason } = await searchParams;
   const error = strava === 'full' ? 'full' : strava === 'error' ? reason : undefined;
   const session = await readSession();
+  const acceptedTerms = (await cookies()).get(TERMS_COOKIE)?.value === TERMS_VERSION;
   const locale = await getLocale();
   const es = locale === 'es';
   const errorText = error && error in ERRORS[locale] ? ERRORS[locale][error as keyof (typeof ERRORS)['es']] : null;
@@ -71,7 +73,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ s
                 </form>
               </div>
             ) : (
-              <ConnectWithStrava placement={errorText ? 'retry' : 'hero'} />
+              <ConnectWithStrava placement={errorText ? 'retry' : 'hero'} locale={locale} accepted={acceptedTerms} />
             )}
             <p className="hero__note">
               {es ? 'Solo lectura · puedes desconectarte cuando quieras · ' : 'Read only · disconnect any time · '}

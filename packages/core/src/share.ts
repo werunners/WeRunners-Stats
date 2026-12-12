@@ -63,6 +63,14 @@ export function assertRunAggregate(v: unknown): asserts v is RunAggregate {
     for (const k of ['runs', 'meters', 'movingSeconds', 'days', 'paceMeters', 'paceSeconds']) if (!isNum(prev![k])) bad(`previous.${k}`);
     if (!isNums(prev!.monthlyMeters, 12)) bad('previous.monthlyMeters');
   }
+  const cities = a.cities;
+  if (!Array.isArray(cities) || cities.length > 500) bad('cities');
+  for (const c of cities as Record<string, unknown>[]) {
+    const ok = !!c && typeof c.name === 'string' && c.name.length > 0 && c.name.length <= 100 &&
+      typeof c.country === 'string' && /^[A-Z]{2}$/.test(c.country) && isNum(c.runs) &&
+      Number.isInteger(c.firstMonth) && (c.firstMonth as number) >= 0 && (c.firstMonth as number) <= 11;
+    if (!ok) bad('cities item');
+  }
   const hm = a.heatmap as Record<string, unknown> | null;
   if (hm !== null) {
     if (!hm || !isNum(hm.w) || !isNum(hm.h) || typeof hm.cells !== 'string') bad('heatmap');

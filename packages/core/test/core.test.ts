@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   buildAggregate, buildHeatmap, decodeAggregate, decodePolyline, deriveStats, encodeAggregate, equivalence,
   fmtDistance, fmtElevation, fmtPace, format, fromBase64, funFacts, mergeBestEfforts, needsDetail,
+  cityFinder, placeFacts, type CityRow,
 } from '../src/index.ts';
 import { detail, encodePolyline, loop, run } from './fixtures/activities.ts';
 
@@ -211,4 +212,40 @@ test('fun facts: favorite weekday line and kudos per run', () => {
   const none = funFacts(deriveStats(buildAggregate([run({ start_date_local: '2026-03-10T07:00:00Z', kudos_count: 0 })])), 'en');
   assert.equal(none.kudos.perRun, null);
   assert.equal(none.kudos.line, 'No kudos… yet. Your running club is waiting.');
+});
+
+test('places: a big city absorbs its boroughs; aggregate keeps names and counts only', async () => {
+  // Synthetic city table on a made-up grid (not real places).
+  const rows: CityRow[] = [
+    ['Big City', 'MX', 100_000, 100_000, 9_000_000],
+    ['Borough', 'MX', 100_800, 100_000, 400_000], // ~9 km from the center: inside Big City's reach
+    ['Small Town', 'BE', 300_000, 300_000, 120_000],
+    ['Village Edge', 'BE', 300_200, 300_000, 20_000], // ~2 km from Small Town
+  ];
+  const at = cityFinder(rows);
+  assert.deepEqual(at(10.08, 10), { name: 'Big City', country: 'MX' });
+  assert.deepEqual(at(30.02, 30), { name: 'Small Town', country: 'BE' });
+  assert.equal(at(Number.NaN, 0), null);
+
+  const agg = buildAggregate(
+    [
+      run({ start_date_local: '2026-02-01T07:00:00Z', start_latlng: [10.08, 10] }),
+      run({ start_date_local: '2026-01-10T07:00:00Z', start_latlng: [10, 10.01] }),
+      run({ start_date_local: '2026-08-15T07:00:00Z', start_latlng: [30.02, 30] }),
+      run({ start_date_local: '2026-03-03T07:00:00Z', sport_type: 'VirtualRun', start_latlng: [] }),
+    ],
+    { cityAt: at, heatmap: false },
+  );
+  assert.deepEqual(agg.cities, [
+    { name: 'Big City', country: 'MX', runs: 2, firstMonth: 0 },
+    { name: 'Small Town', country: 'BE', runs: 1, firstMonth: 7 },
+  ]);
+  assert.ok(!JSON.stringify(agg.cities).includes('10.08'), 'no coordinates in the aggregate');
+  assert.deepEqual((await decodeAggregate(await encodeAggregate(agg))).cities, agg.cities);
+
+  const es = placeFacts(agg.cities, 'es')!;
+  assert.equal(es.headline, '2 ciudades · 2 países');
+  assert.deepEqual(es.top[1], { name: 'Small Town', country: 'Bélgica', code: 'BE', runs: '1 carrera', since: 'desde agosto' });
+  assert.equal(placeFacts(agg.cities, 'en')!.top[0]!.since, 'since January');
+  assert.equal(placeFacts([], 'en'), null);
 });

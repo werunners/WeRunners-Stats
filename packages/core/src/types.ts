@@ -1,3 +1,4 @@
+import type { CityVisit } from './places.ts';
 /**
  * Types for We Runners 2026 Stats. Spec: specs/metricas-running-2026.md (v7).
  *
@@ -128,6 +129,9 @@ export interface RunAggregate {
   bestEffortsSource: 'api' | 'export' | 'pending';
 
   heatmap: Heatmap | null;
+
+  /** Cities where runs started (names and counts only, no coordinates). */
+  cities: CityVisit[];
 
   previous: PreviousYear | null;
 }

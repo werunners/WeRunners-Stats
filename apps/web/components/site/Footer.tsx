@@ -45,6 +45,8 @@ export function Footer({ locale }: { locale: Locale }) {
           <div className="site-footer__links">
             <Link href="/privacy">{es ? 'Privacidad' : 'Privacy'}</Link>
             <span aria-hidden>·</span>
+            <Link href="/terms">{es ? 'Términos' : 'Terms'}</Link>
+            <span aria-hidden>·</span>
             <a href={MARKETING_URL}>w3runn3rs.com</a>
             <span aria-hidden>·</span>
             <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>

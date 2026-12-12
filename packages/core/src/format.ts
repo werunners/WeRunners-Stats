@@ -4,6 +4,7 @@
  * happens only here (spec §1). Copy is written for runners (spec §10.1).
  */
 import type { BestEffortKey, TimeSlot, WrappedStats } from './types.ts';
+import type { CityVisit } from './places.ts';
 import { BEST_EFFORT_KEYS } from './types.ts';
 import { equivalence, type Locale } from './equivalences.ts';
 
@@ -323,4 +324,40 @@ export function funFacts(stats: WrappedStats, locale: Locale): FunFacts {
       line,
     },
   };
+}
+
+/* ---------- Places: cities and countries (fun facts card) ---------- */
+
+export interface PlaceFacts {
+  /** "8 ciudades · 6 países" / "8 cities · 6 countries" */
+  headline: string;
+  /** Most-run cities first. */
+  top: { name: string; country: string; code: string; runs: string; since: string }[];
+}
+
+function countryName(code: string, locale: Locale): string {
+  try {
+    return new Intl.DisplayNames([locale === 'es' ? 'es-MX' : 'en'], { type: 'region' }).of(code) ?? code;
+  } catch {
+    return code;
+  }
+}
+
+/** Fixed templates over the city tally; null when no run has a start point. */
+export function placeFacts(cities: readonly CityVisit[], locale: Locale, limit = 3): PlaceFacts | null {
+  if (!cities.length) return null;
+  const es = locale === 'es';
+  const countries = new Set(cities.map((c) => c.country)).size;
+  const n = (v: number, one: string, many: string) => `${fmtNumber(v, locale)} ${v === 1 ? one : many}`;
+  const headline = es
+    ? `${n(cities.length, 'ciudad', 'ciudades')} · ${n(countries, 'país', 'países')}`
+    : `${n(cities.length, 'city', 'cities')} · ${n(countries, 'country', 'countries')}`;
+  const top = cities.slice(0, limit).map((c) => ({
+    name: c.name,
+    country: countryName(c.country, locale),
+    code: c.country,
+    runs: es ? n(c.runs, 'carrera', 'carreras') : n(c.runs, 'run', 'runs'),
+    since: `${es ? 'desde' : 'since'} ${es ? monthName(c.firstMonth, locale) : cap(monthName(c.firstMonth, locale))}`,
+  }));
+  return { headline, top };
 }

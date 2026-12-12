@@ -39,6 +39,7 @@ See `apps/web/.env.example`. `STRAVA_CLIENT_ID`, `STRAVA_CLIENT_SECRET` and `SES
 
 - Strava tokens live only in an encrypted, httpOnly cookie. Never in the repo, logs or the client.
 - The aggregate has no names, descriptions or coordinates; the heatmap is cell intensities only.
+- Cities: each run's start point is matched on the server against `apps/web/assets/geonames-cities15000.json` (GeoNames cities15000, CC BY 4.0, trimmed to name, country, position and population). The aggregate keeps only city name, country, run count and first month.
 - No Strava data goes through an LLM. Sentences come from fixed templates.
 - Raw responses are cached in `apps/web/.cache/strava/` for development only (Strava allows up to 7 days). Clear it when you are done.
 

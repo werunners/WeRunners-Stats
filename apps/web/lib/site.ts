@@ -10,6 +10,9 @@ export const promoUrl = (promoId: string) =>
 export const APP_HOST = 'app.w3runn3rs.com';
 /** GA4 measurement ID (property We_Stats, its own web stream). Events go through lib/analytics.ts. */
 export const GA_ID = 'G-DVMBC7LE4W';
+/** Date of the current /terms and /privacy. Changing it asks returning athletes to accept again. */
+export const TERMS_VERSION = '2026-12-12';
+export const TERMS_COOKIE = 'wr_terms';
 export const MARKETING_URL = 'https://www.w3runn3rs.com';
 export const CONTACT_EMAIL = 'run@w3runn3rs.com';
 export const DATA_EMAIL = 'data@w3runn3rs.com';
