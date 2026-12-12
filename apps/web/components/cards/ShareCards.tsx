@@ -36,7 +36,7 @@ function ValueUnit({ value, unit, unitSize, gap, unitColor = CARD.muted }: { val
 export function CardDataVertical({ n, locale, heatmap }: CardProps) {
   const t = cardText(locale);
   const tile = (lbl: string, value: React.ReactNode, sub: string | null) => (
-    <Panel radius={26} bar={10} padding="34px 34px 34px 50px" height={250}>
+    <Panel radius={26} bar={10} padding="30px 34px 30px 50px" height={236}>
       <div style={label(22)}>{lbl}</div>
       <div style={{ fontSize: 92, fontWeight: 700, lineHeight: 1, marginTop: 11, letterSpacing: '-0.02em' }}>{value}</div>
       {sub && <div style={{ fontSize: 26, color: CARD.muted, marginTop: 2 }}>{sub}</div>}
@@ -45,8 +45,8 @@ export function CardDataVertical({ n, locale, heatmap }: CardProps) {
   return (
     <CardRoot id="datos-vertical" bg={CARD.navyDeep}>
       <HeatmapBg heatmap={heatmap} W={1080} H={1920} glow={0.22} line={0.32} />
-      <div style={{ position: 'absolute', left: 72, top: 80, width: 936, display: 'flex', flexDirection: 'column', gap: 32 }}>
-        <Title before={t.titleBefore} after={t.titleAfter} size={96} />
+      <div style={{ position: 'absolute', left: 72, top: 80, width: 936, display: 'flex', flexDirection: 'column', gap: 24 }}>
+        <Title before={t.titleBefore} after={t.titleAfter} size={88} />
         <Panel radius={36} bar={14} padding="44px 44px 44px 64px">
           <div style={{ fontSize: 40, letterSpacing: '0.2em', fontWeight: 700 }}>{t.heroLabel}</div>
           <FitRow base={300} gap={18} style={{ marginTop: 6 }}
@@ -62,7 +62,7 @@ export function CardDataVertical({ n, locale, heatmap }: CardProps) {
             <span style={{ fontSize: 28, fontWeight: 700 }}>{bestMonthText(n, locale)}</span>
           </div>
           <div style={{ marginTop: 10 }}>
-            <MonthBars values={n.monthly} texts={n.monthlyText} best={n.bestMonth} labels={t.months} W={856} H={310} bottom={32} top={34} labelSize={24} valueSize={26} />
+            <MonthBars values={n.monthly} texts={n.monthlyText} best={n.bestMonth} labels={t.months} W={856} H={272} bottom={32} top={34} labelSize={24} valueSize={26} />
           </div>
         </Panel>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 24 }}>
@@ -193,11 +193,11 @@ export function CardBibVertical({ n, locale, heatmap }: CardProps) {
   return (
     <CardRoot id="dorsal-vertical" bg={CARD.navy}>
       <HeatmapBg heatmap={heatmap} W={1080} H={1920} glow={0.13} line={0.2} />
-      <Title before={t.titleBefore} after={t.titleAfter} size={100} style={{ position: 'absolute', left: 60, top: 84, right: 60, textAlign: 'center' }} />
-      <div style={{ position: 'absolute', left: 60, top: 236, width: 960, height: 690, borderRadius: 36, background: CARD.offWhite, color: CARD.navy, overflow: 'hidden', transform: 'rotate(-1.5deg)', boxShadow: '0 24px 50px rgba(0,0,0,0.4)' }}>
+      <Title before={t.titleBefore} after={t.titleAfter} size={100} style={{ position: 'absolute', left: 60, top: 72, right: 60, textAlign: 'center' }} />
+      <div style={{ position: 'absolute', left: 60, top: 316, width: 960, height: 690, borderRadius: 36, background: CARD.offWhite, color: CARD.navy, overflow: 'hidden', transform: 'rotate(-1.5deg)', boxShadow: '0 24px 50px rgba(0,0,0,0.4)' }}>
         <Bib n={n} locale={locale} z={BIB_V} />
       </div>
-      <div style={{ position: 'absolute', left: 60, right: 60, top: 1020 }}>
+      <div style={{ position: 'absolute', left: 60, right: 60, top: 1100 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
           <span style={label(24)}>{t.monthsLabel[n.unit]}</span>
           <span style={{ fontSize: 28, fontWeight: 700 }}>{bestMonthText(n, locale)}</span>
@@ -206,7 +206,7 @@ export function CardBibVertical({ n, locale, heatmap }: CardProps) {
           <MonthBars values={n.monthly} texts={n.monthlyText} best={n.bestMonth} labels={t.months} W={960} H={280} bottom={30} top={32} labelSize={22} valueSize={24} />
         </div>
       </div>
-      <div style={{ position: 'absolute', left: 60, right: 60, top: 1390, display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 40 }}>
+      <div style={{ position: 'absolute', left: 60, right: 60, top: 1470, display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 40 }}>
         <BigStat title={t.longestTitle} value={<ValueUnit value={n.longest} unit={n.unit} unitSize={60} gap={15} unitColor={CARD.green} />} sub={n.longestDate} sizes={[30, 150, 60, 28]} />
         <BigStat title={t.daysTitle} value={n.daysRunning} sub={t.daysSub(n.daysInYear)} sizes={[30, 150, 60, 28]} />
       </div>

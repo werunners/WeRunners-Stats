@@ -23,7 +23,11 @@ const NETWORKS: { id: Network; label: string }[] = [
   { id: 'farcaster', label: 'Farcaster' },
 ];
 
-const shareText = (locale: Locale) => L('Mi 2026 corriendo. Saca tus estadísticas en', 'My 2026 on the run. Get your stats at')(locale);
+const shareText = (locale: Locale) =>
+  L(
+    'Mis estadísticas del 2026 corriendo, por @w3runn3rs con data de @strava\nConsigue las tuyas en:',
+    'My 2026 running stats, by @w3runn3rs and powered by @strava.\nGet yours at:',
+  )(locale);
 
 /** Compose links. Facebook and LinkedIn only take the URL (they show its preview image). */
 function intentUrl(net: Exclude<Network, 'instagram'>, cardId: CardId, locale: Locale): string {
@@ -88,7 +92,7 @@ export function SharePanel({ agg, s, locale, width, onRestart }: {
     if (!file) return;
     const url = shareUrl('share_sheet', selected);
     try {
-      await navigator.share({ files: [file], text: `${shareText(locale)} ${url}` });
+      await navigator.share({ files: [file], text: `${shareText(locale)}\n${url}` });
       track('share', { method: 'native', content_type: 'card', item_id: selected });
     } catch {
       // Cancelled: no event (eventos-ga4 §share).
@@ -134,7 +138,7 @@ export function SharePanel({ agg, s, locale, width, onRestart }: {
           return (
             <button key={id} role="radio" aria-checked={on} aria-label={name} onClick={() => setSelected(id)}
               style={{ padding: 0, border: 0, background: 'none', cursor: 'pointer', width: col, display: 'flex', flexDirection: 'column', gap: 6, color: on ? C.now : C.muted, fontSize: 12, fontWeight: 700, textAlign: 'left' }}>
-              <div ref={(el) => { nodes.current[id] = el; }} style={{ width: col, height: h * k + 4, overflow: 'hidden', border: `2px solid ${on ? C.now : 'transparent'}`, boxShadow: on ? `0 0 16px ${C.now}66` : 'none', boxSizing: 'border-box' }}>
+              <div ref={(el) => { nodes.current[id] = el; }} style={{ width: col, height: h * k + 4, overflow: 'hidden', border: `2px solid ${on ? C.now : 'rgba(175,192,227,0.35)'}`, boxShadow: on ? `0 0 18px ${C.now}66, 0 10px 24px rgba(0,0,0,0.5)` : '0 10px 24px rgba(0,0,0,0.5)', boxSizing: 'border-box', transition: 'border-color 150ms, box-shadow 150ms' }}>
                 <div style={{ transform: `scale(${k})`, transformOrigin: '0 0', width: w, height: h, pointerEvents: 'none' }}>
                   <Component n={n} locale={locale} heatmap={agg.heatmap} />
                 </div>
