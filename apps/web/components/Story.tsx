@@ -9,7 +9,7 @@ import { deriveStats, fmtNumber, funFacts, type Locale, type RunAggregate, type 
 import type { StatsData, SyncResult } from '@/lib/stats';
 import { activityBucket, roundTo, track, type Events } from '@/lib/analytics';
 import { demoAggregate } from '@/lib/demoData';
-import { APP_HOST, appUrl } from '@/lib/site';
+import { APP_HOST, promoUrl } from '@/lib/site';
 import { HeatmapCanvas } from './HeatmapCanvas';
 import { Loader, LOADER_PHRASES, PHRASE_MS } from './Loader';
 import {
@@ -53,6 +53,9 @@ function CardFrame({ title, children }: { title: string; children: ReactNode }) 
     </div>
   );
 }
+
+/** Stable id of the promo card for analytics and its UTM campaign. */
+const PROMO_ID = 'we_runners_clubs';
 
 /** Promo card for the We Runners platform (between the routes and the consistency cards). */
 function PromoCard({ s, locale }: { s: WrappedStats; locale: Locale }) {
@@ -120,10 +123,13 @@ function PromoCard({ s, locale }: { s: WrappedStats; locale: Locale }) {
 
       <div style={{ marginTop: 'auto', display: 'grid', gap: 8, justifyItems: 'center' }}>
         <a
-          href={appUrl('story_card')}
+          href={promoUrl(PROMO_ID)}
           target="_blank"
           rel="noopener"
-          onClick={(e) => e.stopPropagation()}
+          onClick={(e) => {
+            e.stopPropagation();
+            track('promo_card_click', { promo_id: PROMO_ID, destination: 'w3runn3rs', link_domain: APP_HOST });
+          }}
           style={{ width: '100%', textAlign: 'center', background: C.now, color: C.bg, padding: '14px 20px', fontWeight: 700, fontSize: 17, textDecoration: 'none', borderRadius: 6 }}
         >
           {t('Únete gratis a We Runners →', 'Join We Runners for free →')}
@@ -160,7 +166,7 @@ function cards(agg: RunAggregate, s: WrappedStats, locale: Locale) {
   const t = (es: string, en: string) => L(es, en)(locale);
   const pending = agg.bestEffortsSource === 'pending';
   return [
-    <CardFrame key="1" title={t('Tu 2026', 'Your 2026')}>
+    <CardFrame key="total" title={t('Tu 2026', 'Your 2026')}>
       <Hero s={s} locale={locale} compact />
       <Section title={t('Kilómetros por mes', 'Miles per month')}>
         <MonthlyBars s={s} prev={agg.previous?.monthlyMeters ?? null} locale={locale} W={INNER} H={150} />
@@ -171,7 +177,7 @@ function cards(agg: RunAggregate, s: WrappedStats, locale: Locale) {
       </Section>
     </CardFrame>,
 
-    <CardFrame key="2" title={t('Tú contra tu 2025', 'You vs. your 2025')}>
+    <CardFrame key="versus" title={t('Tú contra tu 2025', 'You vs. your 2025')}>
       <Section title={t('Kilómetros acumulados', 'Cumulative miles')}>
         <Cumulative agg={agg} s={s} locale={locale} W={INNER} H={170} />
       </Section>
@@ -181,7 +187,7 @@ function cards(agg: RunAggregate, s: WrappedStats, locale: Locale) {
       </Section>
     </CardFrame>,
 
-    <CardFrame key="3" title={t('Tus rutas', 'Your routes')}>
+    <CardFrame key="rutas" title={t('Tus rutas', 'Your routes')}>
       {agg.heatmap ? (
         <div style={{ margin: `0 -${PAD}px` }}>
           <HeatmapCanvas heatmap={agg.heatmap} size={DESIGN_W} />
@@ -201,7 +207,7 @@ function cards(agg: RunAggregate, s: WrappedStats, locale: Locale) {
 
     <PromoCard key="promo" s={s} locale={locale} />,
 
-    <CardFrame key="4" title={t('Tu constancia', 'Your consistency')}>
+    <CardFrame key="constancia" title={t('Tu constancia', 'Your consistency')}>
       <Section title={t('Semana a semana', 'Week by week')}>
         <WeeklyRhythm s={s} locale={locale} W={INNER} H={160} />
       </Section>
@@ -213,7 +219,7 @@ function cards(agg: RunAggregate, s: WrappedStats, locale: Locale) {
       </Section>
     </CardFrame>,
 
-    <CardFrame key="5" title={t('Tu año en datos curiosos', 'Your year, fun facts')}>
+    <CardFrame key="curiosos" title={t('Tu año en datos curiosos', 'Your year, fun facts')}>
       <FunTiles s={s} locale={locale} />
       <Section title={t('A qué hora sales a correr', 'When you head out')}>
         <HourClock s={s} locale={locale} size={112} />
@@ -249,6 +255,25 @@ function Cards({ agg, locale, setLocale }: { agg: RunAggregate; locale: Locale; 
   const end = i >= total;
   const go = useCallback((d: number) => setI((n) => Math.max(0, Math.min(total, n + d))), [total]);
   const touchX = useRef<number | null>(null);
+
+  // Analytics: the story once per page load, each card once when it stays on screen for 1 s.
+  const viewed = useRef<Set<string> | null>(null);
+  useEffect(() => {
+    if (viewed.current) return; // Strict Mode runs effects twice in development
+    viewed.current = new Set();
+    track('cards_view', { card_count: total });
+  }, [total]);
+  const cardId = end ? null : String(list[i]?.key ?? '');
+  useEffect(() => {
+    if (!cardId) return;
+    const timer = setTimeout(() => {
+      if (!viewed.current || viewed.current.has(cardId) || document.visibilityState !== 'visible') return;
+      viewed.current.add(cardId);
+      track('card_view', { card_id: cardId });
+      if (cardId === 'promo') track('promo_card_view', { promo_id: PROMO_ID });
+    }, 1000);
+    return () => clearTimeout(timer);
+  }, [cardId]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -320,6 +345,7 @@ export function Story({ demo, initialLocale }: { demo: boolean; initialLocale: L
   const [phase, setPhase] = useState<Phase>({ kind: 'loading', detail: null, data: 0.05 });
 
   const changeLocale = useCallback((l: Locale) => {
+    track('language_change', { from: l === 'es' ? 'en' : 'es', to: l });
     document.cookie = `wr_lang=${l}; path=/; max-age=31536000; samesite=lax`;
     setLocale(l);
   }, []);

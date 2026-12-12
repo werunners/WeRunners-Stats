@@ -2,8 +2,11 @@
 export const SITE_HOST = 'stats.w3runn3rs.com';
 export const SITE_URL = `https://${SITE_HOST}`;
 /** The We Runners platform; the promo card links here with campaign tags only (no personal data). */
-export const appUrl = (medium: 'story_card' | 'header' | 'home') =>
+export const appUrl = (medium: 'header' | 'home') =>
   `https://app.w3runn3rs.com/?utm_source=stats&utm_medium=${medium}&utm_campaign=2026_stats`;
+/** Promo card link: the campaign is the promo id so clicks can be matched on the app side. */
+export const promoUrl = (promoId: string) =>
+  `https://app.w3runn3rs.com/?utm_source=stats&utm_medium=promo_card&utm_campaign=${promoId}`;
 export const APP_HOST = 'app.w3runn3rs.com';
 /** GA4 measurement ID (property We_Stats, its own web stream). Events go through lib/analytics.ts. */
 export const GA_ID = 'G-DVMBC7LE4W';
