@@ -4,7 +4,7 @@ import { Header } from '@/components/site/Header';
 import { getLocale } from '@/lib/locale';
 import { DATA_EMAIL } from '@/lib/site';
 
-export const metadata: Metadata = { title: 'Privacidad · We Runners 2026 Stats' };
+export const metadata: Metadata = { title: 'Privacy · We Runners 2026 Stats' };
 
 const UPDATED = { es: '11 de diciembre de 2026', en: 'December 11, 2026' };
 

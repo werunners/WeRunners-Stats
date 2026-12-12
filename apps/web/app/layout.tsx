@@ -10,7 +10,14 @@ const display = Space_Grotesk({ subsets: ['latin'], weight: ['400', '500', '700'
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: `${SITE_NAME} ${PRODUCT_NAME}`,
-  description: 'Your 2026 running year in numbers, from your Strava runs.',
+  description: 'Connect your Strava and see your 2026 running year: distance, best times, the map of your routes and how you did against 2025.',
+  openGraph: {
+    type: 'website',
+    siteName: SITE_NAME,
+    title: `${SITE_NAME} · Your 2026 Stats`,
+    description: 'Connect your Strava and compare your running year with 2025.',
+  },
+  twitter: { card: 'summary_large_image', site: '@w3runn3rs' },
   robots: { index: false, follow: false },
 };
 
