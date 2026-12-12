@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   buildAggregate, buildHeatmap, decodeAggregate, decodePolyline, deriveStats, encodeAggregate, equivalence,
-  fmtDistance, fmtElevation, fmtPace, format, fromBase64, mergeBestEfforts, needsDetail,
+  fmtDistance, fmtElevation, fmtPace, format, fromBase64, funFacts, mergeBestEfforts, needsDetail,
 } from '../src/index.ts';
 import { detail, encodePolyline, loop, run } from './fixtures/activities.ts';
 
@@ -190,4 +190,25 @@ test('heatmap: crops to where two or more routes went, ignoring one-off runs in 
   assert.ok(lit(cropped) > lit(whole) * 3, `${lit(cropped)} vs ${lit(whole)}`);
   // A single run (no cell crossed twice) keeps the whole zone.
   assert.ok(buildHeatmap([routes[0]!]));
+});
+
+test('fun facts: favorite weekday line and kudos per run', () => {
+  // 2026-03-07 and 2026-03-14 are Saturdays; 2026-03-10 is a Tuesday.
+  const agg = buildAggregate([
+    run({ start_date_local: '2026-03-07T07:00:00Z', kudos_count: 12 }),
+    run({ start_date_local: '2026-03-14T07:00:00Z', kudos_count: 6 }),
+    run({ start_date_local: '2026-03-10T07:00:00Z', kudos_count: 0 }),
+  ]);
+  const es = funFacts(deriveStats(agg), 'es');
+  assert.deepEqual(es.weekday, { name: 'Sábado', runs: '2 carreras', line: 'Sábado de tirada larga y desayuno bien ganado.' });
+  assert.equal(es.kudos.total, '18');
+  assert.equal(es.kudos.perRun, 'unos 6 por carrera');
+  assert.equal(es.kudos.line, 'Tu gente te sigue el paso.');
+  const en = funFacts(deriveStats(agg), 'en');
+  assert.equal(en.weekday!.name, 'Saturday');
+  assert.equal(en.kudos.perRun, 'about 6 per run');
+
+  const none = funFacts(deriveStats(buildAggregate([run({ start_date_local: '2026-03-10T07:00:00Z', kudos_count: 0 })])), 'en');
+  assert.equal(none.kudos.perRun, null);
+  assert.equal(none.kudos.line, 'No kudos… yet. Your running club is waiting.');
 });

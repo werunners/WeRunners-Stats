@@ -32,12 +32,12 @@ export default async function PrivacyPage() {
               <li>Permisos que pedimos: lectura de tu perfil y de tus actividades, incluidas las privadas (<code>read</code>, <code>activity:read_all</code>). Nunca pedimos permiso para escribir.</li>
               <li>Tu identificador de atleta y tu nombre de usuario de Strava.</li>
               <li>La lista de tus actividades de 2025 y 2026: tipo, fecha y hora local, distancia, tiempo, desnivel y el trazo resumido del mapa.</li>
-              <li>El detalle de tus carreras de 4.9 km o más de 2026, solo para obtener tus mejores tiempos (5K, 10K, medio maratón y maratón).</li>
+              <li>De tus carreras de 2026 que pueden incluir un 5K o más, también leemos el detalle, solo para obtener tus mejores tiempos (5K, 10K, medio maratón y maratón). Todas tus carreras, de cualquier distancia, cuentan para tus estadísticas.</li>
             </ul>
             <h2>Qué hacemos con eso</h2>
             <ul>
               <li>Calculamos tus números del año y los mostramos solo a ti, en tu navegador.</li>
-              <li>Solo contamos actividades de running (carrera, trail y carrera virtual). Las demás se descartan.</li>
+              <li>Solo contamos actividades de running: carrera, trail, caminadora y carrera virtual. Las demás se descartan.</li>
               <li>Tus tarjetas no incluyen nombres ni descripciones de actividades, calles ni coordenadas. El mapa de rutas es una imagen de intensidad sin mapa base ni ubicaciones.</li>
               <li>No vendemos tus datos, no los compartimos con otras personas y no los usamos para entrenar modelos de inteligencia artificial.</li>
             </ul>
@@ -75,12 +75,12 @@ export default async function PrivacyPage() {
               <li>Permissions we ask for: read your profile and your activities, including private ones (<code>read</code>, <code>activity:read_all</code>). We never ask for write access.</li>
               <li>Your athlete ID and Strava username.</li>
               <li>The list of your 2025 and 2026 activities: type, local date and time, distance, time, elevation gain and the summary map line.</li>
-              <li>The detail of your 2026 runs of 4.9 km (about 3 miles) or more, only to get your best times (5K, 10K, half marathon and marathon).</li>
+              <li>For your 2026 runs long enough to include a 5K or more, we also read the detail, only to get your best times (5K, 10K, half marathon and marathon). Every run, of any distance, counts toward your stats.</li>
             </ul>
             <h2>What we do with it</h2>
             <ul>
               <li>We calculate your numbers for the year and show them only to you, in your browser.</li>
-              <li>We only count running activities (road, trail and virtual runs). Everything else is discarded.</li>
+              <li>We only count running activities: road, trail, treadmill and virtual runs. Everything else is discarded.</li>
               <li>Your cards include no activity names or descriptions, streets or coordinates. The routes map is an intensity image with no base map or locations.</li>
               <li>We never sell your data, share it with other people or use it to train artificial intelligence models.</li>
             </ul>

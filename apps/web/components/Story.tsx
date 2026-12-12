@@ -5,7 +5,7 @@
  * scaled to the screen, so they can later be exported as share images unchanged.
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { deriveStats, fmtNumber, type Locale, type RunAggregate, type WrappedStats } from '@werunners/core';
+import { deriveStats, fmtNumber, funFacts, type Locale, type RunAggregate, type WrappedStats } from '@werunners/core';
 import type { StatsData, SyncResult } from '@/lib/stats';
 import { demoAggregate } from '@/lib/demoData';
 import { APP_HOST, appUrl } from '@/lib/site';
@@ -35,7 +35,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 
 function CardFrame({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div style={{ width: DESIGN_W, height: DESIGN_H, padding: `40px ${PAD}px ${PAD}px`, background: C.bg, display: 'flex', flexDirection: 'column', gap: 18, overflow: 'hidden' }}>
+    <div style={{ width: DESIGN_W, height: DESIGN_H, padding: `26px ${PAD}px 14px`, background: C.bg, display: 'flex', flexDirection: 'column', gap: 16, overflow: 'hidden' }}>
       <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
         <h2 style={{ margin: 0, fontSize: 26, lineHeight: 1.1 }}>{title}</h2>
         <span style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, color: C.muted, flexShrink: 0 }}>
@@ -45,6 +45,10 @@ function CardFrame({ title, children }: { title: string; children: ReactNode }) 
         </span>
       </header>
       {children}
+      <footer style={{ marginTop: 'auto', display: 'flex', flexShrink: 0 }}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/strava/api_logo_pwrdBy_strava_stack_white.svg" alt="Powered by Strava" width={62} height={21} />
+      </footer>
     </div>
   );
 }
@@ -129,6 +133,28 @@ function PromoCard({ s, locale }: { s: WrappedStats; locale: Locale }) {
   );
 }
 
+/** Favorite weekday and kudos, side by side, each with its fixed fun line. */
+function FunTiles({ s, locale }: { s: WrappedStats; locale: Locale }) {
+  const f = funFacts(s, locale);
+  const t = (es: string, en: string) => L(es, en)(locale);
+  const tiles = [
+    f.weekday && { label: t('Tu día favorito', 'Your favorite day'), value: f.weekday.name, sub: f.weekday.runs, line: f.weekday.line },
+    { label: t('Kudos recibidos', 'Kudos received'), value: f.kudos.total, sub: f.kudos.perRun, line: f.kudos.line },
+  ].filter((x) => x !== null);
+  return (
+    <div style={{ display: 'grid', gridTemplateColumns: `repeat(${tiles.length}, 1fr)`, gap: 10 }}>
+      {tiles.map((x) => (
+        <div key={x.label} style={{ background: C.track, border: `1px solid ${C.grid}`, padding: '10px 12px', display: 'grid', gap: 2, alignContent: 'start' }}>
+          <span style={{ fontSize: 11, color: C.muted, textTransform: 'uppercase', letterSpacing: 0.5 }}>{x.label}</span>
+          <span style={{ fontSize: 24, fontWeight: 700, color: C.now, lineHeight: 1.1 }}>{x.value}</span>
+          {x.sub && <span style={{ fontSize: 12, color: C.muted }}>{x.sub}</span>}
+          <span style={{ fontSize: 12, lineHeight: 1.35, marginTop: 4 }}>{x.line}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function cards(agg: RunAggregate, s: WrappedStats, locale: Locale) {
   const t = (es: string, en: string) => L(es, en)(locale);
   const pending = agg.bestEffortsSource === 'pending';
@@ -187,11 +213,12 @@ function cards(agg: RunAggregate, s: WrappedStats, locale: Locale) {
     </CardFrame>,
 
     <CardFrame key="5" title={t('Tu año en datos curiosos', 'Your year, fun facts')}>
+      <FunTiles s={s} locale={locale} />
       <Section title={t('A qué hora sales a correr', 'When you head out')}>
-        <HourClock s={s} locale={locale} size={170} />
+        <HourClock s={s} locale={locale} size={112} />
       </Section>
       <Section title={t('Desnivel', 'Elevation')}>
-        <Everests s={s} locale={locale} />
+        <Everests s={s} locale={locale} height={50} />
       </Section>
       <Section title={t('Tu distancia', 'Your distance')}>
         <Route s={s} locale={locale} W={INNER} />

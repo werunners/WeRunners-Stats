@@ -264,3 +264,63 @@ export function format(stats: WrappedStats, locale: Locale): Formatted {
     },
   };
 }
+
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/* ---------- Fun facts (card 5): fixed templates, ES/EN ---------- */
+
+/** One line per favorite weekday (index 0 = Monday). */
+const WEEKDAY_LINES: Record<Locale, string[]> = {
+  es: [
+    'Empiezas la semana como se debe: corriendo.',
+    'Nadie sospecha de un martes. Tú sí.',
+    'Mitad de semana, kilómetros completos.',
+    'El jueves ya huele a fin de semana y tú ya vas corriendo.',
+    'Mientras otros planean el fin de semana, tú ya sudaste.',
+    'Sábado de tirada larga y desayuno bien ganado.',
+    'Domingo: el día oficial de la tirada larga.',
+  ],
+  en: [
+    'You start the week the right way: running.',
+    'Nobody suspects a Tuesday. You do.',
+    'Midweek, full miles.',
+    'Thursday already smells like the weekend, and you are already running.',
+    'While others plan the weekend, you already broke a sweat.',
+    'Saturday long run, well-earned breakfast.',
+    'Sunday: the official long-run day.',
+  ],
+};
+
+export interface FunFacts {
+  weekday: { name: string; runs: string; line: string } | null;
+  kudos: { total: string; perRun: string | null; line: string };
+}
+
+export function funFacts(stats: WrappedStats, locale: Locale): FunFacts {
+  const es = locale === 'es';
+  const fav = stats.favoriteWeekday;
+  const weekday = fav && {
+    name: es ? cap(weekdayName(fav.weekday, locale)) : weekdayName(fav.weekday, locale),
+    runs: es ? `${fmtNumber(fav.runs, locale)} ${fav.runs === 1 ? 'carrera' : 'carreras'}` : `${fmtNumber(fav.runs, locale)} ${fav.runs === 1 ? 'run' : 'runs'}`,
+    line: WEEKDAY_LINES[locale][fav.weekday]!,
+  };
+  const avg = stats.runs ? stats.kudos / stats.runs : 0;
+  // One decimal under 10 ("2.5"), none when it is whole or larger ("6", "14").
+  const perRun = fmtNumber(avg, locale, avg < 10 && Math.round(avg * 10) % 10 !== 0 ? 1 : 0);
+  const line =
+    stats.kudos === 0
+      ? es ? 'Ningún kudo… todavía. Tu running club te está esperando.' : 'No kudos… yet. Your running club is waiting.'
+      : avg >= 10
+        ? es ? 'Tienes club de fans.' : 'You have a fan club.'
+        : avg >= 3
+          ? es ? 'Tu gente te sigue el paso.' : 'Your people keep up with you.'
+          : es ? 'Pocos, pero sinceros.' : 'Few, but heartfelt.';
+  return {
+    weekday,
+    kudos: {
+      total: fmtNumber(stats.kudos, locale),
+      perRun: stats.kudos ? (es ? `unos ${perRun} por carrera` : `about ${perRun} per run`) : null,
+      line,
+    },
+  };
+}

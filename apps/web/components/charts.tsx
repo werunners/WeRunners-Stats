@@ -335,14 +335,14 @@ export function WeeklyRhythm({ s, locale, W = 560, H = 180 }: { s: WrappedStats;
 }
 
 /* J · Elevation as Everests */
-export function Everests({ s, locale }: { s: WrappedStats; locale: Locale }) {
+export function Everests({ s, locale, height }: { s: WrappedStats; locale: Locale; height?: number }) {
   const n = s.everests;
   const full = Math.floor(n);
   const part = n - full;
   const peaks = Array.from({ length: Math.min(full + (part > 0.05 ? 1 : 0), 8) }, (_, i) => (i < full ? 1 : part));
   return (
     <div>
-      <svg viewBox="0 0 560 150" style={{ width: '100%' }}>
+      <svg viewBox="0 0 560 150" preserveAspectRatio="xMinYMax meet" style={{ width: '100%', height }}>
         <line x1={0} x2={560} y1={140} y2={140} stroke={C.grid} />
         {peaks.map((f, i) => {
           const x = 10 + i * 70, w = 120, h = 120;

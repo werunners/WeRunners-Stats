@@ -11,8 +11,8 @@ export { deriveStats, quantileLevels, leadingBlanks, timeSlot, EVEREST_METERS } 
 export { equivalence, REFERENCES, MARATHON_METERS, type Equivalence } from './equivalences.ts';
 export {
   format, fmtDistance, fmtElevation, fmtPace, fmtDuration, fmtDate, fmtRange, fmtHour, fmtNumber,
-  monthName, weekdayName, slotName, BEST_EFFORT_LABELS, METERS_PER_MILE, METERS_PER_FOOT,
-  type Locale, type Row, type Formatted,
+  monthName, weekdayName, slotName, BEST_EFFORT_LABELS, METERS_PER_MILE, METERS_PER_FOOT, funFacts,
+  type Locale, type Row, type Formatted, type FunFacts,
 } from './format.ts';
 export { encodeAggregate, decodeAggregate, assertRunAggregate } from './share.ts';
 export { fromBase64, toBase64 } from './bytes.ts';
