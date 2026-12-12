@@ -103,12 +103,15 @@ export async function loadDebugData(session: Session, refresh: boolean): Promise
 export interface StatsData {
   aggregate: RunAggregate;
   progress: Progress;
+  /** True when the activity list came from the server cache instead of Strava. */
+  fromCache: boolean;
 }
 
 export async function loadStats(session: Session): Promise<StatsData> {
-  const { activities } = await listActivities(session);
+  const { activities, requests } = await listActivities(session);
   const { eligible, details, pending } = await cachedDetails(session.athleteId, activities.filter(isYearRun));
   return {
+    fromCache: requests === 0,
     aggregate: buildAggregate(activities, {
       bestEfforts: mergeBestEfforts(details),
       bestEffortsSource: pending.length ? 'pending' : 'api',

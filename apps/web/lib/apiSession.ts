@@ -14,9 +14,11 @@ export async function freshSession(): Promise<Session | null> {
 
 export function errorResponse(e: unknown) {
   if (e instanceof StravaError) {
-    return NextResponse.json({ error: e.message, status: e.status, waitUntil: e.waitUntil ?? null }, { status: e.status === 401 ? 401 : 502 });
+    // stage: where loading failed, for analytics (no athlete data).
+    const stage = e.status === 429 ? 'rate_limit' : 'activities';
+    return NextResponse.json({ error: e.message, status: e.status, stage, waitUntil: e.waitUntil ?? null }, { status: e.status === 401 ? 401 : 502 });
   }
-  return NextResponse.json({ error: e instanceof Error ? e.message : 'Unknown error' }, { status: 500 });
+  return NextResponse.json({ error: e instanceof Error ? e.message : 'Unknown error', stage: 'unknown' }, { status: 500 });
 }
 
 export const notConnected = () => NextResponse.json({ error: 'Not connected to Strava.' }, { status: 401 });

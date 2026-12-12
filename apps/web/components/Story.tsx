@@ -7,6 +7,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { deriveStats, fmtNumber, funFacts, type Locale, type RunAggregate, type WrappedStats } from '@werunners/core';
 import type { StatsData, SyncResult } from '@/lib/stats';
+import { activityBucket, roundTo, track, type Events } from '@/lib/analytics';
 import { demoAggregate } from '@/lib/demoData';
 import { APP_HOST, appUrl } from '@/lib/site';
 import { HeatmapCanvas } from './HeatmapCanvas';
@@ -305,6 +306,12 @@ function Cards({ agg, locale, setLocale }: { agg: RunAggregate; locale: Locale; 
   );
 }
 
+class LoadError extends Error {
+  constructor(public stage: Events['data_load_error']['stage']) {
+    super('fetch');
+  }
+}
+
 /** `data`: real loading progress, 0–1. */
 type Phase = { kind: 'loading'; detail: string | null; data: number } | { kind: 'ready'; agg: RunAggregate } | { kind: 'error'; message: string };
 
@@ -327,15 +334,44 @@ export function Story({ demo, initialLocale }: { demo: boolean; initialLocale: L
     const es = initialLocale === 'es';
     const detail = (done: number, all: number) => (es ? `Revisando tus carreras largas: ${done} de ${all}` : `Checking your long runs: ${done} of ${all}`);
 
+    const startedAt = performance.now();
+    let loadedAt = startedAt;
+    // Analytics get counts and timings only, never Strava objects or ids.
+    const reportLoaded = (agg: RunAggregate, fromCache: boolean) => {
+      loadedAt = performance.now();
+      track('data_loaded', {
+        activity_count: agg.runs,
+        activity_bucket: activityBucket(agg.runs),
+        load_time_ms: roundTo(loadedAt - startedAt, 100),
+        from_cache: fromCache,
+        has_heatmap: agg.heatmap !== null,
+      });
+    };
+    const reportBestEfforts = (agg: RunAggregate, processed: number) =>
+      track('best_efforts_ready', {
+        processed_count: processed,
+        efforts_found: Object.keys(agg.bestEfforts).length,
+        wait_seconds: roundTo((performance.now() - loadedAt) / 1000, 10),
+      });
+
     async function load(): Promise<RunAggregate> {
-      if (demo) return demoAggregate();
+      if (demo) {
+        const agg = demoAggregate();
+        reportLoaded(agg, true);
+        reportBestEfforts(agg, 0);
+        return agg;
+      }
       const get = async () => {
         const r = await fetch('/api/stats', { cache: 'no-store' });
         if (r.status === 401) throw new Error('auth');
-        if (!r.ok) throw new Error('fetch');
+        if (!r.ok) {
+          const body = (await r.json().catch(() => null)) as { stage?: unknown } | null;
+          throw new LoadError(body?.stage === 'rate_limit' || body?.stage === 'activities' ? body.stage : 'unknown');
+        }
         return (await r.json()) as StatsData;
       };
       let data = await get();
+      reportLoaded(data.aggregate, data.fromCache);
       let fetched = 0;
       // Real progress: first read 15%, long runs up to 95%, final rebuild 100%.
       const step = (done: number, all: number) => 0.15 + (0.8 * done) / all;
@@ -355,6 +391,8 @@ export function Story({ demo, initialLocale }: { demo: boolean; initialLocale: L
         setPhase({ kind: 'loading', detail: null, data: 0.95 });
         data = await get();
       }
+      // Only when every long run was checked (a Strava pause leaves them pending).
+      if (data.progress.done >= data.progress.total) reportBestEfforts(data.aggregate, data.progress.done);
       return data.aggregate;
     }
 
@@ -365,8 +403,12 @@ export function Story({ demo, initialLocale }: { demo: boolean; initialLocale: L
     Promise.all([loaded, minimum])
       .then(([agg]) => setPhase({ kind: 'ready', agg }))
       .catch((e: Error) => {
-        if (e.message === 'auth') window.location.href = '/';
-        else setPhase({ kind: 'error', message: es ? 'Strava no respondió. Inténtalo otra vez en un momento.' : 'Strava did not respond. Try again in a moment.' });
+        if (e.message === 'auth') {
+          window.location.href = '/';
+          return;
+        }
+        track('data_load_error', { stage: e instanceof LoadError ? e.stage : 'unknown' });
+        setPhase({ kind: 'error', message: es ? 'Strava no respondió. Inténtalo otra vez en un momento.' : 'Strava did not respond. Try again in a moment.' });
       });
   }, [demo, initialLocale]);
 
