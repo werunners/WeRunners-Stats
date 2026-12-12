@@ -4,7 +4,7 @@ import { ImageResponse } from 'next/og';
 import { BRAND, SITE_HOST } from '@/lib/site';
 
 /** Share image for links to the site (WhatsApp, X, LinkedIn, Facebook). Built once at build time. */
-export const alt = 'We Runners · Your 2026 Stats';
+export const alt = 'We Runners · Your 2026 Running Stats';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
@@ -35,12 +35,13 @@ const toDataUri = (buf: Buffer, type: string) => `data:${type};base64,${buf.toSt
 
 export default async function OpengraphImage() {
   // og-heatmap.jpg: Chaps's own heatmap, exported by him for this image (no base map, no coordinates).
-  const [bg, logo, heat] = await Promise.all([
+  const [bg, logo, heat, strava] = await Promise.all([
     readFile(path.join(process.cwd(), 'assets/og-bg.jpg')).then((b) => toDataUri(b, 'image/jpeg')),
     readFile(path.join(process.cwd(), 'public/brand/werunners-logo-white.svg')).then((b) => toDataUri(b, 'image/svg+xml')),
     readFile(path.join(process.cwd(), 'assets/og-heatmap.jpg')).then((b) => toDataUri(b, 'image/jpeg')),
+    readFile(path.join(process.cwd(), 'public/strava/api_logo_pwrdBy_strava_stack_white.svg')).then((b) => toDataUri(b, 'image/svg+xml')),
   ]);
-  const text = `We Runners Your 2026 Stats Connect your Strava and compare your year with 2025 ${SITE_HOST} mi runs hours Miles per month Sample ${SAMPLE.miles}${SAMPLE.runs}${SAMPLE.hours} ${MONTHS.join(' ')}`;
+  const text = `We Runners Your 2026 Running Stats Connect your Strava and compare your year with 2025 ${SITE_HOST} mi runs hours Miles per month Sample ${SAMPLE.miles}${SAMPLE.runs}${SAMPLE.hours} ${MONTHS.join(' ')}`;
   const [regular, bold] = await Promise.all([font(400, text), font(700, text)]);
   const fonts = [
     ...(regular ? [{ name: 'Space Grotesk', data: regular, weight: 400 as const }] : []),
@@ -63,11 +64,16 @@ export default async function OpengraphImage() {
             <span style={{ fontSize: 34, fontWeight: 700 }}>We Runners</span>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column' }}>
-            <span style={{ fontSize: 96, fontWeight: 700, lineHeight: 1, letterSpacing: -2 }}>Your 2026</span>
-            <span style={{ fontSize: 96, fontWeight: 700, lineHeight: 1.05, letterSpacing: -2, color: BRAND.neon }}>Stats</span>
+            <span style={{ fontSize: 88, fontWeight: 700, lineHeight: 1, letterSpacing: -2 }}>Your 2026</span>
+            <span style={{ fontSize: 88, fontWeight: 700, lineHeight: 1.05, letterSpacing: -2, color: BRAND.neon }}>Running Stats</span>
             <span style={{ fontSize: 30, marginTop: 24, lineHeight: 1.3, opacity: 0.9 }}>Connect your Strava and compare your year with 2025</span>
           </div>
-          <span style={{ fontSize: 24, opacity: 0.75 }}>{SITE_HOST}</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 22 }}>
+            <span style={{ fontSize: 24, opacity: 0.75 }}>{SITE_HOST}</span>
+            <div style={{ width: 1, height: 36, background: 'rgba(253,249,249,0.35)' }} />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={strava} alt="Powered by Strava" width={117} height={40} />
+          </div>
         </div>
 
         {/* Right: a sample card over a sample heatmap */}
