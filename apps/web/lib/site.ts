@@ -21,6 +21,8 @@ export const TERMS_COOKIE = 'wr_terms';
 export const MARKETING_URL = 'https://www.w3runn3rs.com';
 export const CONTACT_EMAIL = 'run@w3runn3rs.com';
 export const DATA_EMAIL = 'data@w3runn3rs.com';
+/** Shown on /support (the Strava application points there). */
+export const SUPPORT_EMAIL = CONTACT_EMAIL;
 export const SITE_NAME = 'We Runners';
 export const PRODUCT_NAME = '2026 Stats';
 export const YEAR = 2026;

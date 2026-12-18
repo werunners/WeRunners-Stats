@@ -3,8 +3,11 @@ import { useRouter } from 'next/navigation';
 import type { Locale } from '@werunners/core';
 import { track } from '@/lib/analytics';
 
-/** Switches ES/EN: saves the choice for a year and re-renders the page. */
-export function LangToggle({ locale }: { locale: Locale }) {
+/** Pages with the language in the URL (/es/support): where to go, and each anchor in the other language. */
+export type LangSwitch = { path: string; anchors: Record<string, string> };
+
+/** Switches ES/EN: saves the choice for a year and re-renders the page (or goes to the other language's URL). */
+export function LangToggle({ locale, switchTo }: { locale: Locale; switchTo?: LangSwitch }) {
   const router = useRouter();
   const other: Locale = locale === 'es' ? 'en' : 'es';
   return (
@@ -14,7 +17,11 @@ export function LangToggle({ locale }: { locale: Locale }) {
       onClick={() => {
         track('language_change', { from: locale, to: other });
         document.cookie = `wr_lang=${other}; path=/; max-age=31536000; samesite=lax`;
-        router.refresh();
+        if (switchTo) {
+          const hash = decodeURIComponent(window.location.hash.slice(1));
+          const anchor = switchTo.anchors[hash];
+          router.push(`${switchTo.path}${anchor ? `#${anchor}` : ''}`);
+        } else router.refresh();
       }}
       aria-label={other === 'en' ? 'Switch to English' : 'Cambiar a español'}
     >

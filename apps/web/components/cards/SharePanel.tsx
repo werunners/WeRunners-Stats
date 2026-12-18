@@ -161,6 +161,7 @@ export function SharePanel({ agg, s, locale, width, onRestart }: {
       {note && <p role="status" style={{ margin: 0, color: C.muted, fontSize: 14 }}>{note}</p>}
 
       <button onClick={onRestart} style={{ ...button(false), border: 0, color: C.muted, fontWeight: 500 }}>{t('Ver de nuevo', 'Watch again')}</button>
+      <a href={`/${locale}/support`} style={{ textAlign: 'center', color: C.muted, fontSize: 14 }}>{t('¿Dudas? Ayuda', 'Questions? Help')}</a>
     </div>
   );
 }

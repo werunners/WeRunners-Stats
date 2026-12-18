@@ -47,6 +47,8 @@ export function Footer({ locale }: { locale: Locale }) {
             <span aria-hidden>·</span>
             <Link href="/terms">{es ? 'Términos' : 'Terms'}</Link>
             <span aria-hidden>·</span>
+            <Link href={`/${locale}/support`}>{es ? 'Ayuda' : 'Help'}</Link>
+            <span aria-hidden>·</span>
             <a href={MARKETING_URL}>w3runn3rs.com</a>
             <span aria-hidden>·</span>
             <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>

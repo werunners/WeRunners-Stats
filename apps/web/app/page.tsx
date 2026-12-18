@@ -38,8 +38,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ s
     {
       title: es ? 'Tus Stats' : 'Your Stats',
       body: es
-        ? 'Recibe el detalle de tus estadísticas y, si quieres, pide una figura coleccionable estilo action figure para presumir tu año junto a tu medallero.'
-        : 'Get the full breakdown of your stats and, if you like, order a collectible action figure to show off your year next to your medals.',
+        ? 'Recibe el detalle de tus estadísticas de running y compártelas en tus redes sociales.'
+        : 'Get the full breakdown of your running stats and share them on your social networks.',
     },
   ];
 

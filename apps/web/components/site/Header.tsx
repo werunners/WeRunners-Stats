@@ -6,9 +6,9 @@ import type { Locale } from '@werunners/core';
 import { MARKETING_URL } from '@/lib/site';
 
 const withUtm = (url: string) => `${url}?utm_source=stats&utm_medium=header&utm_campaign=2026_stats`;
-import { LangToggle } from './LangToggle';
+import { LangToggle, type LangSwitch } from './LangToggle';
 
-export function Header({ locale }: { locale: Locale }) {
+export function Header({ locale, switchTo }: { locale: Locale; switchTo?: LangSwitch }) {
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
@@ -30,7 +30,7 @@ export function Header({ locale }: { locale: Locale }) {
           <a href={withUtm('https://app.w3runn3rs.com/leaderboard')} className="site-header__link hide-sm">Leaderboard</a>
           <a href={withUtm(`${MARKETING_URL}/${locale}/events`)} className="site-header__link hide-sm">{es ? 'Eventos' : 'Events'}</a>
           <a href={withUtm(`${MARKETING_URL}/${locale}/blog`)} className="site-header__link hide-sm">Blog</a>
-          <LangToggle locale={locale} />
+          <LangToggle locale={locale} switchTo={switchTo} />
         </nav>
       </div>
     </header>
