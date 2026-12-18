@@ -297,8 +297,9 @@ function Cards({ agg, locale, setLocale }: { agg: RunAggregate; locale: Locale; 
   return (
     <main style={{ minHeight: '100dvh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12, userSelect: 'none' }}>
       <div style={{ width: DESIGN_W * scale, display: 'flex', gap: 4, alignItems: 'center', padding: '0 8px' }}>
-        {list.map((_, k) => (
-          <button key={k} aria-label={`${t('Tarjeta', 'Card')} ${k + 1}`} onClick={() => setI(k)} style={{ flex: 1, height: 4, border: 0, padding: 0, borderRadius: 2, background: k <= i ? C.now : C.grid }} />
+        {/* One segment per card plus the share screen, so the last card shows there is one more step. */}
+        {Array.from({ length: total + 1 }, (_, k) => (
+          <button key={k} aria-label={k === total ? t('Compartir', 'Share') : `${t('Tarjeta', 'Card')} ${k + 1}`} onClick={() => setI(k)} style={{ flex: 1, height: 4, border: 0, padding: 0, borderRadius: 2, background: k <= i ? C.now : C.grid }} />
         ))}
         <button onClick={() => setLocale(locale === 'es' ? 'en' : 'es')} style={{ marginLeft: 8, background: 'none', border: `1px solid ${C.grid}`, color: C.text, fontSize: 11, padding: '2px 8px' }}>
           {locale === 'es' ? 'EN' : 'ES'}
